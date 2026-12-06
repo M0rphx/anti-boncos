@@ -155,3 +155,4 @@ export function vault_overview(state: AppState): { total: number; balances: Reco
   const balances = calculate_bucket_balances(state.savings_ledger);
   return { total: sum(Object.values(balances)), balances };
 }
+export * from './aggregate';

@@ -3,4 +3,6 @@ dist/
 *.log
 anti-boncos-backup*.json
 .env*
+.env
+.env.*
 !.env.example

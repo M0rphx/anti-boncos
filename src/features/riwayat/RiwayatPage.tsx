@@ -10,6 +10,7 @@ import { ImportButton } from '../../components/ImportButton';
 import { TransactionList } from '../../components/TransactionList';
 import { Button, Card, ConfirmModal, EmptyState, Field, Money, SectionTitle } from '../../components/ui';
 import { ClosePeriodModal } from './ClosePeriodModal';
+import { ReportSection } from './ReportSection';
 
 export function RiwayatPage({ today }: { today: string }) {
   const data = useStore((s) => s.data);
@@ -34,6 +35,8 @@ export function RiwayatPage({ today }: { today: string }) {
           </Button>
           {!canClose && <p className="mt-2 text-sm text-muted">Bisa ditutup mulai hari kedua periode.</p>}
         </Card>
+
+        <ReportSection today={today} />
 
         {closed.length ? (
           <ul className="space-y-3">
@@ -179,7 +182,7 @@ function ClosedPeriod({ period }: { period: Period }) {
               ))}
             </dl>
           )}
-          {own.length > 0 && <TransactionList transactions={own} />}
+          {own.length > 0 && <TransactionList transactions={own} searchable />}
         </div>
       </details>
     </li>

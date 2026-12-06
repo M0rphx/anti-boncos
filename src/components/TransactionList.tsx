@@ -1,14 +1,36 @@
 import { useState } from 'react';
 import { parse_amount_field } from '../domain/money';
 import { formatDate, toLocalDate } from '../domain/period';
-import type { Period, Transaction, TxType } from '../domain/types';
+import { filter_transactions } from '../agents/analyst/aggregate';
+import { CATEGORIES, CATEGORY_LABEL, type Category, type Period, type Transaction, type TxType } from '../domain/types';
 import { delete_transaction, update_transaction } from '../services/transactions';
 import { useStore } from '../store';
 import { BucketSelect, CategorySelect, RememberToggle, TypeToggle, type BucketChoice } from './fields';
 import { Button, CategoryBadge, ConfirmModal, Field, Modal, Money, MoneyField, Notice, SavingBadge } from './ui';
 
-export function TransactionList({ transactions, editablePeriod, limit }: { transactions: Transaction[]; editablePeriod?: Period; limit?: number }) {
+export function TransactionList({
+  transactions: all,
+  editablePeriod,
+  limit,
+  searchable = false,
+}: {
+  transactions: Transaction[];
+  editablePeriod?: Period;
+  limit?: number;
+  /** Kotak cari + filter jenis/kategori. Mati di halaman Catat supaya tetap ringkas. */
+  searchable?: boolean;
+}) {
   const buckets = useStore((s) => s.data.savings_buckets);
+  const [query, setQuery] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'all' | TxType>('all');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | Category>('all');
+  const filtering = searchable && (query.trim() !== '' || typeFilter !== 'all' || categoryFilter !== 'all');
+  const transactions = searchable ? filter_transactions(all, { query, type: typeFilter, category: categoryFilter }) : all;
+  const reset = () => {
+    setQuery('');
+    setTypeFilter('all');
+    setCategoryFilter('all');
+  };
   const [editing, setEditing] = useState<Transaction | null>(null);
   const today = toLocalDate(new Date());
 
@@ -19,6 +41,55 @@ export function TransactionList({ transactions, editablePeriod, limit }: { trans
 
   return (
     <div>
+      {searchable && (
+        <div className="mb-4 space-y-2">
+          <input
+            type="search"
+            className="control"
+            aria-label="Cari nama item"
+            placeholder="Cari nama item"
+            maxLength={80}
+            autoComplete="off"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <select
+              className="control"
+              aria-label="Filter jenis"
+              value={typeFilter}
+              onChange={(e) => {
+                const next = e.target.value as 'all' | TxType;
+                setTypeFilter(next);
+                if (next === 'saving_deposit') setCategoryFilter('all');
+              }}
+            >
+              <option value="all">Semua jenis</option>
+              <option value="expense">Pengeluaran</option>
+              <option value="saving_deposit">Nabung</option>
+            </select>
+            <select className="control" aria-label="Filter kategori" disabled={typeFilter === 'saving_deposit'} value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value as 'all' | Category)}>
+              <option value="all">Semua kategori</option>
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {CATEGORY_LABEL[c]}
+                </option>
+              ))}
+            </select>
+          </div>
+          {filtering && (
+            <div className="flex items-center justify-between gap-3 text-sm text-muted" role="status">
+              <span>
+                <span className="num">{transactions.length}</span> dari <span className="num">{all.length}</span> transaksi cocok
+              </span>
+              <Button variant="ghost" className="min-h-11" onClick={reset}>
+                Reset filter
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+      {searchable && transactions.length === 0 && all.length > 0 && <p className="py-6 text-center text-sm text-muted">Tidak ada transaksi yang cocok. Coba kata lain atau reset filter.</p>}
       {days.map((day) => {
         const items = shown.filter((t) => t.local_date === day);
         const spent = transactions.filter((t) => t.local_date === day && t.type === 'expense').reduce((a, t) => a + t.amount, 0);

@@ -1,7 +1,9 @@
+import { daily_series } from '../../agents/analyst/aggregate';
 import { build_dashboard } from '../../agents/orchestrator';
 import { CATEGORIES, CATEGORY_LABEL } from '../../domain/types';
 import { useStore } from '../../store';
 import { Icon } from '../../components/icons';
+import { CategoryDonutChart, DailyTrendChart } from '../../components/Charts';
 import { PeriodAlerts, Summary, VaultStatus } from '../../components/Summary';
 import { TransactionList } from '../../components/TransactionList';
 import { Bar, Card, categoryColor, EmptyState, Money, SectionTitle } from '../../components/ui';
@@ -74,6 +76,11 @@ export function RincianPage({ today }: { today: string }) {
           <Card>
             <SectionTitle aside={<Money value={summary.total_expense} />}>Ke mana uangnya pergi</SectionTitle>
             {categories.length ? (
+              <div className="mb-4">
+                <CategoryDonutChart totals={summary.by_category} legend={false} />
+              </div>
+            ) : null}
+            {categories.length ? (
               <ul className="space-y-3">
                 {categories.map((c) => (
                   <li key={c}>
@@ -121,6 +128,12 @@ export function RincianPage({ today }: { today: string }) {
         </div>
 
         <Card>
+          <SectionTitle aside={overdue ? undefined : <>Batas aman <Money value={burn.safe_daily_limit} /></>}>Tren Pengeluaran Harian</SectionTitle>
+          <DailyTrendChart days={daily_series(own, period.start_date, period.end_date)} {...(overdue ? {} : { limit: burn.safe_daily_limit })} label="Pengeluaran tanpa tagihan wajib" />
+          <p className="mt-2 text-sm text-muted">Tagihan wajib tidak dihitung, sama seperti batas aman.</p>
+        </Card>
+
+        <Card>
           <SectionTitle>Tips dari data lu</SectionTitle>
           <ul className="divide-y divide-line">
             {tips.map((tip) => (
@@ -141,7 +154,7 @@ export function RincianPage({ today }: { today: string }) {
         {own.length ? (
           <Card>
             <SectionTitle aside={`${own.length} item`}>Semua transaksi</SectionTitle>
-            <TransactionList transactions={own} editablePeriod={period} />
+            <TransactionList transactions={own} editablePeriod={period} searchable />
           </Card>
         ) : (
           <EmptyState title="Belum ada transaksi">Catatan dari tab Catat muncul di sini.</EmptyState>
