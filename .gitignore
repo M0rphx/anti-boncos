@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.log
+anti-boncos-backup*.json
+.env*
+!.env.example

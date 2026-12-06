@@ -1,0 +1,64 @@
+# Anti-Boncos
+
+Catat pengeluaran dan tabungan per periode gajian. PWA, jalan di browser, tanpa server dan tanpa API key.
+
+## Jalankan di CachyOS (fish)
+
+```fish
+paru -S --needed nodejs npm unzip     # butuh Node >= 22
+unzip anti-boncos.zip
+cd anti-boncos
+npm ci
+npm run dev                           # http://localhost:5173
+```
+
+Pemakaian harian (build produksi, bisa di-install sebagai PWA dan jalan offline):
+
+```fish
+npm run build
+npm run preview                       # http://localhost:4173
+```
+
+Test: `npx vitest run`
+
+## Contoh input
+
+| Ketik | Hasil |
+|---|---|
+| `kopi 28rb, parkir 5rb` | 2 pengeluaran |
+| `nabung beli hape dan duit darurat 500rb` | 2 setoran @ Rp500.000 |
+| `nabung duit darurat 1jt dan beli hape 500rb` | setoran Rp1.000.000 + Rp500.000 |
+| `beli hape 3jt` | pengeluaran |
+| `nabung duit darurat dan beli hape total 1jt` | kamu diminta memilih nominal per kantong |
+
+Kata `sama` belum dianggap pemisah; pakai `dan`.
+
+## Login & Cloud Sync (opsional, Supabase)
+
+Tanpa konfigurasi, app jalan lokal murni (LocalStorage), tanpa login. Untuk mengaktifkan:
+
+1. Buat project di supabase.com, lalu jalankan `supabase/schema.sql` di SQL Editor (tabel `user_states` + RLS + trigger revision).
+2. Authentication > URL Configuration: isi Site URL dengan alamat app lu (mis. `http://localhost:5173`).
+3. ```fish
+   cp .env.example .env.local   # isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY (anon key, bukan service_role)
+   npm run dev
+   ```
+   Env dibaca saat build, jadi ubah env = build ulang. CSP otomatis mengizinkan origin Supabase itu saja.
+
+Cara kerjanya:
+- LocalStorage tetap cache utama; tiap perubahan dikirim ke cloud setelah jeda singkat dengan compare-and-swap pada `revision`.
+- Login pertama dengan cloud kosong dan data lokal ada: ditawari upload. Dua sisi sama-sama berubah: **tidak digabung otomatis**, lu pilih satu (cadangan lokal disimpan dulu).
+- Data lokal milik akun lain di browser yang sama tidak pernah diunggah ke akun baru.
+- Email confirmation Supabase aktif secara default: daftar, klik link di email, baru masuk.
+- Sign out hanya menghapus sesi; data lokal tetap di browser.
+
+## Data
+
+- Tersimpan di LocalStorage browser, **tidak terenkripsi** (di cloud: terlindungi RLS, tapi tidak dienkripsi end-to-end, operator Supabase secara teknis bisa membacanya), per origin dan per device. Port beda = data beda, jadi data `npm run dev` (5173) tidak muncul di `preview` (4173).
+- Hapus data situs = data hilang. Export Backup JSON secara rutin.
+
+## Akses dari HP
+
+`npm run preview -- --host` membuka app ke semua orang di jaringan (jangan di Wi-Fi publik). Lewat HTTP IP LAN, service worker tidak aktif (tidak bisa install/offline), dan datanya terpisah dari laptop. Untuk dipakai beneran di HP, deploy `dist/` ke hosting HTTPS; header keamanan ada di `public/_headers` (format Netlify/Cloudflare Pages).
+
+Dokumen desain: `docs/`.

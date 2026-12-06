@@ -1,0 +1,135 @@
+@import 'tailwindcss';
+
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --sunken: #efede6;
+  --line: #e6e4dd;
+  --line-strong: #8a877e;
+  --ink: #161615;
+  --muted: #5c5a53;
+  --accent: #0f5c46;
+  --accent-hover: #0a4735;
+  --on-accent: #ffffff;
+  --accent-soft: #e3eee9;
+  --danger: #a1402a;
+  --danger-soft: #f8e8e2;
+  --warn: #7d4f00;
+  --warn-soft: #f8eed6;
+  --cat-makan: #5f7222;
+  --cat-jajan: #b4641c;
+  --cat-transport: #2f6690;
+  --cat-tagihan: #75553f;
+  --cat-lifestyle: #9c4866;
+  --cat-lain: #77756d;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #111110;
+  --surface: #1a1a18;
+  --sunken: #232321;
+  --line: #2f2f2b;
+  --line-strong: #76746b;
+  --ink: #edece6;
+  --muted: #a9a69c;
+  --accent: #5cb99a;
+  --accent-hover: #74c9ad;
+  --on-accent: #0b1a14;
+  --accent-soft: #1a2f27;
+  --danger: #e8937a;
+  --danger-soft: #34211c;
+  --warn: #e4b25c;
+  --warn-soft: #322918;
+  --cat-makan: #9fb356;
+  --cat-jajan: #e09552;
+  --cat-transport: #6ba6d1;
+  --cat-tagihan: #b99276;
+  --cat-lifestyle: #d686a4;
+  --cat-lain: #a09e95;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled),
+  summary,
+  select,
+  [type='checkbox'],
+  [type='radio'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(10 10 9 / 0.5);
+  }
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+@utility control {
+  min-height: 2.75rem;
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem; /* < 16px membuat iOS auto-zoom */
+  color: var(--ink);
+  &[aria-invalid='true'] {
+    border-color: var(--danger);
+    border-width: 2px;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.toast-in {
+  animation: toast-in 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
