@@ -12,6 +12,7 @@ export function checkInvariants(state: AppState): string[] {
   dup(state.savings_buckets.map((b) => b.id), 'id kantong');
   dup(state.savings_ledger.map((l) => l.id), 'id ledger');
   dup(state.savings_buckets.map((b) => b.normalized_name), 'nama kantong');
+  dup((state.recurring_bills ?? []).map((b) => b.id), 'id tagihan rutin');
 
   const active = state.periods.filter((p) => p.status === 'active').length;
   if (state.periods.length > 0 && active !== 1) errors.push('harus tepat satu periode aktif');

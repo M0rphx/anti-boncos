@@ -124,3 +124,13 @@ export function sweep_remaining_to_savings(state: AppState, ctx: Ctx, period_id:
   const added = addLedger(state, ctx, { bucket_id, period_id, type: 'sweep', amount: remaining, note: SWEEP_NOTE, local_date: period.end_date });
   return { ok: true, state: added.state, ledger_id: added.id };
 }
+
+/** Target nominal kantong. null menghapus target. Field dibuang (bukan di-set undefined) supaya JSON tetap bersih. */
+export function set_bucket_target(state: AppState, id: ID, target: number | null): ServiceResult {
+  const bucket = state.savings_buckets.find((b) => b.id === id);
+  if (!bucket) return fail('not_found', 'Kantong tidak ditemukan.');
+  if (target !== null && !isAmount(target)) return fail('invalid_amount', 'Target harus angka bulat lebih dari nol.');
+  const { target_amount: _old, ...rest } = bucket;
+  const next = target === null ? rest : { ...rest, target_amount: target };
+  return { ok: true, state: { ...state, savings_buckets: state.savings_buckets.map((b) => (b.id === id ? next : b)) } };
+}

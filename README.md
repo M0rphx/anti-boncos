@@ -31,6 +31,8 @@ Test: `npx vitest run`
 | `beli hape 3jt` | pengeluaran |
 | `nabung duit darurat dan beli hape total 1jt` | kamu diminta memilih nominal per kantong |
 
+Tagihan rutin: daftar di tab Riwayat, lalu "Catat tagihan rutin periode ini" (atau banner di tab Catat) memasukkan semua tagihan aktif sebagai pengeluaran biasa. Target kantong diatur dari Tabungan > Kelola.
+
 Kata `sama` belum dianggap pemisah; pakai `dan`.
 
 ## Login & Cloud Sync (opsional, Supabase)

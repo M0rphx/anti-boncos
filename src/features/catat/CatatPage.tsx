@@ -10,6 +10,7 @@ import { Icon } from '../../components/icons';
 import { PeriodAlerts, Summary, VaultStatus } from '../../components/Summary';
 import { TransactionList } from '../../components/TransactionList';
 import { Button, Card, EmptyState, Notice, SectionTitle } from '../../components/ui';
+import { BillsPrompt } from '../tagihan/RecurringBills';
 import { PreviewCard } from './PreviewCard';
 
 export function CatatPage({ today }: { today: string }) {
@@ -60,6 +61,7 @@ export function CatatPage({ today }: { today: string }) {
 
       <div className="flex min-w-0 flex-col gap-4 lg:order-1">
         <PeriodAlerts dashboard={dashboard} />
+        {!preview && <BillsPrompt today={today} />}
 
         {/* Mobile: menempel di bawah dalam jangkauan jempol. Desktop: di puncak kolom utama. */}
         <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-line bg-surface p-2 lg:static lg:rounded-lg lg:border lg:p-3">

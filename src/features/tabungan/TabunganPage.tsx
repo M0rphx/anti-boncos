@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { calculate_period_summary, vault_overview } from '../../agents/analyst';
+import { bucket_progress, calculate_period_summary, vault_overview } from '../../agents/analyst';
 import { signedAmount } from '../../domain/ledger';
 import { formatRupiah, parse_amount_field } from '../../domain/money';
 import { activePeriod, formatDate } from '../../domain/period';
 import type { AppState, Ctx, LedgerType, SavingsBucket, ServiceResult } from '../../domain/types';
-import { archive_bucket, create_bucket, delete_ledger_entry, rename_bucket, set_default_bucket, set_opening_balance, withdraw_from_bucket } from '../../services/savings';
+import { archive_bucket, create_bucket, delete_ledger_entry, rename_bucket, set_bucket_target, set_default_bucket, set_opening_balance, withdraw_from_bucket } from '../../services/savings';
 import { commit_transactions } from '../../services/transactions';
 import { useStore } from '../../store';
-import { Button, Card, ConfirmModal, EmptyState, Field, IconButton, Modal, Money, MoneyField, Notice, SectionTitle } from '../../components/ui';
+import { Bar, Button, Card, ConfirmModal, EmptyState, Field, IconButton, Modal, Money, MoneyField, Notice, SectionTitle } from '../../components/ui';
 
 const LEDGER_LABEL: Record<LedgerType, string> = {
   opening_balance: 'Saldo awal',
@@ -72,10 +72,11 @@ export function TabunganPage() {
                     Kelola
                   </Button>
                 </div>
-                <p className="my-3 text-2xl font-bold">
+                <p className="mt-3 text-2xl font-bold">
                   <Money value={balance} />
                 </p>
-                <div className="grid grid-cols-3 gap-2">
+                <TargetProgress bucket={bucket} balance={balance} onSet={() => setAction({ kind: 'manage', bucket })} />
+                <div className="mt-3 grid grid-cols-3 gap-2">
                   <Button className="!px-2" onClick={() => setAction({ kind: 'deposit', bucket })}>
                     Setor
                   </Button>
@@ -139,6 +140,44 @@ export function TabunganPage() {
         >
           Saldo kantong akan dihitung ulang.
         </ConfirmModal>
+      )}
+    </div>
+  );
+}
+
+const periodsText = (n: number) => (n > 120 ? 'lebih dari 10 tahun' : `±${n} periode lagi`);
+
+function TargetProgress({ bucket, balance, onSet }: { bucket: SavingsBucket; balance: number; onSet: () => void }) {
+  const periods = useStore((s) => s.data.periods);
+  const ledger = useStore((s) => s.data.savings_ledger);
+  if (!bucket.target_amount) {
+    return (
+      <Button variant="ghost" className="mt-1 -ml-4 !min-h-11 text-accent underline underline-offset-4" onClick={onSet}>
+        Atur target
+      </Button>
+    );
+  }
+  const p = bucket_progress(bucket.target_amount, balance, periods, ledger, bucket.id);
+  return (
+    <div className="mt-2 space-y-1.5">
+      <Bar value={balance / p.target} label={`Progres target ${bucket.name}`} />
+      <p className="flex flex-wrap justify-between gap-x-3 text-sm">
+        <span className="num font-semibold">{p.pct}% tercapai</span>
+        <span className="text-muted">
+          Target <Money value={p.target} />
+        </span>
+      </p>
+      {p.reached ? (
+        <p className="text-sm font-semibold text-accent">✓ Target tercapai</p>
+      ) : (
+        <p className="text-sm text-muted">
+          Kurang <Money value={p.remaining} />
+          {p.periods_left !== null && p.avg_per_period !== null
+            ? `, ${periodsText(p.periods_left)} dengan setoran rata-rata `
+            : '. Estimasi muncul setelah ada setoran.'}
+          {p.periods_left !== null && p.avg_per_period !== null && <Money value={p.avg_per_period} />}
+          {p.basis_partial && p.periods_left !== null && ' (baru dari periode berjalan)'}
+        </p>
       )}
     </div>
   );
@@ -247,6 +286,7 @@ function ManageModal({ bucket, onClose }: { bucket: SavingsBucket; onClose: () =
   const hasOpening = useStore((s) => s.data.savings_ledger.some((l) => l.bucket_id === bucket.id && l.type === 'opening_balance'));
   const [name, setName] = useState(bucket.name);
   const [opening, setOpening] = useState('');
+  const [target, setTarget] = useState(bucket.target_amount ? new Intl.NumberFormat('id-ID').format(bucket.target_amount) : '');
   const [confirming, setConfirming] = useState(false);
   const { error, setError, run } = useModalRun(onClose);
 
@@ -274,6 +314,25 @@ function ManageModal({ bucket, onClose }: { bucket: SavingsBucket; onClose: () =
       >
         <Field label="Nama kantong">{(p) => <input {...p} className="control" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
         <Button type="submit">Simpan nama</Button>
+      </form>
+      <form
+        className="space-y-2 border-t border-line pt-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const amount = parse_amount_field(target);
+          if (!amount) return setError('Isi target lebih dari nol, atau pakai Hapus target.');
+          run((s) => set_bucket_target(s, bucket.id, amount), 'Target disimpan');
+        }}
+      >
+        <MoneyField label="Target tabungan (opsional)" value={target} onChange={setTarget} hint="Misalnya Rp5.000.000 untuk Beli Hape." />
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit">Simpan target</Button>
+          {bucket.target_amount && (
+            <Button variant="ghost" onClick={() => run((s) => set_bucket_target(s, bucket.id, null), 'Target dihapus')}>
+              Hapus target
+            </Button>
+          )}
+        </div>
       </form>
       {!hasOpening && (
         <form

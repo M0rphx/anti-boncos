@@ -156,3 +156,4 @@ export function vault_overview(state: AppState): { total: number; balances: Reco
   return { total: sum(Object.values(balances)), balances };
 }
 export * from './aggregate';
+export * from './targets';

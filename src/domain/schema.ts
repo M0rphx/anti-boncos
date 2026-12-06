@@ -68,6 +68,7 @@ export const appStateSchema = z.object({
       is_default_sweep: z.boolean(),
       archived: z.boolean(),
       created_at: timestamp,
+      target_amount: amount.optional(),
     }),
   ),
   savings_ledger: list(
@@ -95,4 +96,14 @@ export const appStateSchema = z.object({
       updated_at: timestamp,
     }),
   ),
+  recurring_bills: list(
+    z.object({
+      id,
+      name: text.min(1),
+      amount,
+      category,
+      active: z.boolean(),
+      created_at: timestamp,
+    }),
+  ).optional(),
 }) satisfies z.ZodType<AppState>;

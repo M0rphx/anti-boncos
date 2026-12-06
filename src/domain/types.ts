@@ -76,6 +76,8 @@ export interface SavingsBucket {
   is_default_sweep: boolean;
   archived: boolean;
   created_at: ISODateTime;
+  /** Opsional: data lama tanpa field ini tetap valid. */
+  target_amount?: number;
 }
 
 export type LedgerType = 'opening_balance' | 'deposit' | 'sweep' | 'withdraw_spend' | 'withdraw_to_budget';
@@ -103,6 +105,16 @@ export interface CategoryRule {
   updated_at: ISODateTime;
 }
 
+/** Pengeluaran wajib berulang (kos, wifi, cicilan). Hanya templat; transaksinya tetap `expense` biasa. */
+export interface RecurringBill {
+  id: ID;
+  name: string;
+  amount: number;
+  category: Category;
+  active: boolean;
+  created_at: ISODateTime;
+}
+
 export interface AppState {
   schema_version: 1;
   revision: number;
@@ -112,6 +124,8 @@ export interface AppState {
   savings_buckets: SavingsBucket[];
   savings_ledger: SavingsLedger[];
   category_rules: CategoryRule[];
+  /** Opsional: tidak ada berarti []. Jangan diisi default agar data lama dan baru tetap identik saat sync. */
+  recurring_bills?: RecurringBill[];
 }
 
 /** Semua hal non-deterministik disuntikkan supaya bisa diuji. */

@@ -10,6 +10,7 @@ import { ImportButton } from '../../components/ImportButton';
 import { TransactionList } from '../../components/TransactionList';
 import { Button, Card, ConfirmModal, EmptyState, Field, Money, SectionTitle } from '../../components/ui';
 import { ClosePeriodModal } from './ClosePeriodModal';
+import { RecurringBillsCard } from '../tagihan/RecurringBills';
 import { ReportSection } from './ReportSection';
 
 export function RiwayatPage({ today }: { today: string }) {
@@ -35,6 +36,8 @@ export function RiwayatPage({ today }: { today: string }) {
           </Button>
           {!canClose && <p className="mt-2 text-sm text-muted">Bisa ditutup mulai hari kedua periode.</p>}
         </Card>
+
+        <RecurringBillsCard today={today} />
 
         <ReportSection today={today} />
 
