@@ -4,6 +4,7 @@ import { createCloudApi } from '../sync/cloudApi';
 import { createSyncEngine, type SyncEngine } from '../sync/engine';
 import type { SyncSnapshot } from '../sync/types';
 import { useStore } from './index';
+import { reminderOnSignOut } from './reminder';
 
 const LOCAL_ONLY_KEY = 'anti-boncos:local-only';
 
@@ -125,6 +126,8 @@ export const useSync = create<SyncStore>()((set) => {
     },
 
     async signOut() {
+      // Hapus langganan push dari akun ini selagi sesi masih valid.
+      await reminderOnSignOut();
       detach();
       // Hanya sesi di browser ini; data lokal tetap ada sebagai cache.
       await supabase?.auth.signOut({ scope: 'local' });

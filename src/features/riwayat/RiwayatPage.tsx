@@ -11,6 +11,7 @@ import { TransactionList } from '../../components/TransactionList';
 import { Button, Card, ConfirmModal, EmptyState, Field, Money, SectionTitle } from '../../components/ui';
 import { ClosePeriodModal } from './ClosePeriodModal';
 import { RecurringBillsCard } from '../tagihan/RecurringBills';
+import { ReminderCard } from '../pengingat/ReminderCard';
 import { ReportSection } from './ReportSection';
 
 export function RiwayatPage({ today }: { today: string }) {
@@ -103,6 +104,8 @@ export function RiwayatPage({ today }: { today: string }) {
             </Field>
           </div>
         </Card>
+
+        <ReminderCard />
 
         {can_undo_close(data) && (
           <Card>

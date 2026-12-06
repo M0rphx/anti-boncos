@@ -2,8 +2,8 @@ import { toLocalISO } from '../domain/period';
 import { backup_filename, export_data } from '../storage/backup';
 import { useStore } from '../store';
 
-export function downloadText(filename: string, content: string) {
-  const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
+export function downloadText(filename: string, content: string, mime = 'application/json') {
+  const url = URL.createObjectURL(new Blob([content], { type: mime }));
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;

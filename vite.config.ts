@@ -51,6 +51,10 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       // "prompt" tanpa UI: versi baru aktif setelah semua tab ditutup, jadi input tidak pernah ke-reload paksa.
       registerType: 'prompt',
+      // SW sendiri (src/sw.ts): precache + push + notificationclick.
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       includeAssets: ['icons/icon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'Anti-Boncos',
@@ -67,7 +71,7 @@ export default defineConfig(({ mode }) => ({
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: {
+      injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}'],
         // Hanya subset latin yang dipakai UI bahasa Indonesia.
         globIgnores: ['**/*-{cyrillic,cyrillic-ext,greek,vietnamese}-*.woff2'],

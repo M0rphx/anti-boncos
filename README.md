@@ -54,6 +54,10 @@ Cara kerjanya:
 - Email confirmation Supabase aktif secara default: daftar, klik link di email, baru masuk.
 - Sign out hanya menghapus sesi; data lokal tetap di browser.
 
+## Pengingat Harian (opsional, Web Push)
+
+Kartu "Pengingat harian" di tab Riwayat: toggle, jam (default 21:00, zona perangkat), **Tes notifikasi**, dan fallback **file .ics** (acara harian berulang di kalender). Web Push sungguhan butuh login Supabase + `VITE_VAPID_PUBLIC_KEY`; tanpa itu kartu menampilkan statusnya dan fallback tetap jalan. Setup lengkap (VAPID, secrets, Edge Function, cron per jam): `docs/push-setup.md`.
+
 ## Data
 
 - Tersimpan di LocalStorage browser, **tidak terenkripsi** (di cloud: terlindungi RLS, tapi tidak dienkripsi end-to-end, operator Supabase secara teknis bisa membacanya), per origin dan per device. Port beda = data beda, jadi data `npm run dev` (5173) tidak muncul di `preview` (4173).
