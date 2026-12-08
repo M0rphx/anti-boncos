@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { available_years, daily_series, month_range, monthly_series, MONTH_LONG, summarize_transactions, transactions_in } from '../../agents/analyst/aggregate';
-import { CategoryDonutChart, DailyTrendChart, MonthlyTrendChart } from '../../components/Charts';
+import { available_years, daily_series, savings_trend, month_range, monthly_series, MONTH_LONG, summarize_transactions, transactions_in } from '../../agents/analyst/aggregate';
+import { AssetTrendChart, CategoryDonutChart, DailyTrendChart, MonthlyTrendChart } from '../../components/Charts';
 import { TransactionList } from '../../components/TransactionList';
 import { Card, EmptyState, Field, Money, SectionTitle } from '../../components/ui';
 import { useStore } from '../../store';
@@ -9,6 +9,7 @@ import { useStore } from '../../store';
 export function ReportSection({ today }: { today: string }) {
   const transactions = useStore((s) => s.data.transactions);
   const periods = useStore((s) => s.data.periods);
+  const ledger = useStore((s) => s.data.savings_ledger);
   const years = available_years(transactions, periods, today);
   const [year, setYear] = useState(Number(today.slice(0, 4)));
   const [month, setMonth] = useState<number | null>(null);
@@ -32,8 +33,19 @@ export function ReportSection({ today }: { today: string }) {
           ...(summary.total_income > 0 ? ([['Pemasukan tambahan', summary.total_income]] as const) : []),
         ] as const);
 
+  const trend = savings_trend(ledger, today);
+
   return (
     <>
+      <Card>
+        <SectionTitle>Tren Brankas Tabungan</SectionTitle>
+        {trend.length >= 2 ? (
+          <AssetTrendChart points={trend} />
+        ) : (
+          <EmptyState title="Belum ada riwayat tabungan">Grafik muncul setelah ada setoran atau saldo awal kantong.</EmptyState>
+        )}
+      </Card>
+
       <Card>
         <SectionTitle>{title}</SectionTitle>
         <div className="grid grid-cols-2 gap-2">

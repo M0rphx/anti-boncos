@@ -134,8 +134,10 @@ describe('kamus', () => {
     expect(classify_transaction_or_saving({ type: 'expense', item_name }, { rules: [], buckets: [] }).category).toBe(category);
   });
 
-  it('top up generik ditandai perlu dicek', () => {
-    expect(classify_transaction_or_saving({ type: 'expense', item_name: 'top up gopay' }, { rules: [], buckets: [] }).needs_confirmation).toBe(true);
+  it('top up generik ditandai perlu dicek; e-wallet yang disebut namanya tidak', () => {
+    const c = (item_name: string) => classify_transaction_or_saving({ type: 'expense', item_name }, { rules: [], buckets: [] });
+    expect(c('top up').needs_confirmation).toBe(true);
+    expect(c('top up gopay').needs_confirmation).toBe(false);
   });
 });
 

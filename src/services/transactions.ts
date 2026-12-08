@@ -257,3 +257,24 @@ export function setup_onboarding(state: AppState, ctx: Ctx, input: Onboarding): 
     : [];
   return { ok: true, state: { ...day.state, periods: [period], savings_buckets: buckets, savings_ledger: ledger } };
 }
+
+/**
+ * "Catat lagi hari ini": salin transaksi ke tanggal hari ini sebagai transaksi baru.
+ * Transaksi asal tidak berubah. Hanya untuk transaksi di periode aktif.
+ */
+export function duplicate_transaction_today(state: AppState, ctx: Ctx, id: ID): ServiceResult<{ ids: ID[] }> {
+  const target = editable(state, id);
+  if ('ok' in target) return target;
+  const { tx } = target;
+  return commit_transactions(state, ctx, [
+    {
+      type: tx.type,
+      item_name: tx.item_name,
+      amount: tx.amount,
+      ...classification_of(tx.type, tx.bucket_id, tx.category),
+      local_date: ctx.today,
+      raw_input: tx.item_name,
+      source: 'user',
+    },
+  ]);
+}

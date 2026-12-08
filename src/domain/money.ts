@@ -39,12 +39,96 @@ function plainNumber(raw: string): number {
   return Math.round(Number(raw.replace(',', '.')));
 }
 
+/* ------------------------------------------------------- ekspresi hitung */
+
+const OPERAND = String.raw`(?:rp\.?\s*)?\d+(?:[.,]\d+)*(?:\s*(?:ribu|rb|juta|jt|k)(?![a-wy-z]))?`;
+const EXPRESSION = new RegExp(String.raw`(?<![a-z0-9.,])${OPERAND}(?:\s*(?:[*×/+\-]|x(?=\s*\d))\s*${OPERAND})+`, 'g');
+const OPERATOR_OR_OPERAND = new RegExp(String.raw`(${OPERAND})|([*×/+\-]|x)`, 'g');
+
+interface Operand {
+  value: number;
+  /** Nominal uang (bersufiks, Rp, atau ribuan), bukan sekadar pengali. */
+  money: boolean;
+}
+
+function parse_operand(raw: string): Operand | null {
+  const m = raw.trim().match(/^(rp\.?\s*)?(\d+(?:[.,]\d+)*)\s*(ribu|rb|juta|jt|k)?$/);
+  if (!m) return null;
+  const [, rp, num, suffix] = m;
+  if (suffix) {
+    if (/^\d{1,3}([.,]\d{3})+$/.test(num!)) return null; // "1.500k" ambigu: biar jalur biasa yang menanyakan
+    return { value: Number(num!.replace(',', '.')) * SUFFIX[suffix]!, money: true };
+  }
+  if (rp) return { value: plainNumber(num!), money: true };
+  if (/^\d{1,3}(\.\d{3})+$/.test(num!)) return { value: plainNumber(num!), money: true };
+  if (/^[1-9]\d{3,8}$/.test(num!)) return { value: Number(num), money: true };
+  const value = Number(num!.replace(',', '.'));
+  return Number.isFinite(value) ? { value, money: false } : null;
+}
+
+/**
+ * Menghitung "22rb*2", "135rb/3", "15rb+8rb", "50rb-5rb" (urutan operator biasa: * / dulu, lalu + -).
+ * Null bila bentuknya bukan perhitungan uang yang masuk akal, supaya teks biasa tidak salah baca.
+ */
+export function evaluate_expression(text: string): number | null {
+  const tokens = [...text.toLowerCase().matchAll(OPERATOR_OR_OPERAND)].map((m) => (m[1] !== undefined ? parse_operand(m[1]) : (m[2] as string)));
+  if (tokens.length < 3 || tokens.some((t) => t === null)) return null;
+
+  const terms: Array<{ sign: 1 | -1; factors: Operand[]; ops: string[] }> = [{ sign: 1, factors: [], ops: [] }];
+  let expectOperand = true;
+  for (const token of tokens as Array<Operand | string>) {
+    if (typeof token === 'string') {
+      if (expectOperand) return null;
+      if (token === '+' || token === '-') terms.push({ sign: token === '-' ? -1 : 1, factors: [], ops: [] });
+      else terms[terms.length - 1]!.ops.push(token);
+      expectOperand = true;
+    } else {
+      if (!expectOperand) return null;
+      terms[terms.length - 1]!.factors.push(token);
+      expectOperand = false;
+    }
+  }
+  if (expectOperand) return null;
+
+  let total = 0;
+  for (const term of terms) {
+    const moneyCount = term.factors.filter((f) => f.money).length;
+    if (moneyCount !== 1) return null; // tepat satu nominal per suku; pengali tidak boleh uang
+    const first = term.factors[0]!;
+    // "2x 28rb" tetap jumlah porsi (jalur QUANTITY); "x" hanya sah dengan nominal di depan.
+    if (term.ops.includes('x') && !first.money) return null;
+    // Pembagi tidak boleh uang ("3/135rb").
+    if (term.ops.includes('/') && !first.money) return null;
+    let value = first.value;
+    term.ops.forEach((op, i) => {
+      const next = term.factors[i + 1]!.value;
+      if (op === '/') value = value / next; // bagi nol -> Infinity -> ditolak sebagai nominal tidak valid
+      else value *= next;
+    });
+    total += term.sign * value;
+  }
+  return Number.isFinite(total) ? Math.round(total) : Number.NaN;
+}
+
+/** Posisi ekspresi hitung yang valid di teks (huruf kecil). Dipakai parser untuk tidak memecah di tanda "+". */
+export function find_expressions(text: string): Array<{ start: number; end: number; value: number }> {
+  const out: Array<{ start: number; end: number; value: number }> = [];
+  for (const m of text.matchAll(EXPRESSION)) {
+    const value = evaluate_expression(m[0]);
+    if (value !== null) out.push({ start: m.index, end: m.index + m[0].length, value });
+  }
+  return out;
+}
+
 function collect(text: string): Found[] {
   const found: Found[] = [];
   const taken = (s: number, e: number) => found.some((f) => s < f.end && e > f.start);
   const push = (f: Found) => {
     if (!taken(f.start, f.end)) found.push(f);
   };
+
+  // Ekspresi hitung dulu, supaya operatornya tidak terbaca sebagai nominal negatif atau pemisah.
+  for (const e of find_expressions(text)) push({ start: e.start, end: e.end, value: e.value, strong: true });
 
   // Kata nominal: "setengah juta", "1 setengah juta", "sejuta", "seribu"
   for (const m of text.matchAll(/(?<![a-z0-9])(?:(\d+)\s+)?setengah\s+(juta|jt)(?![a-z])/g)) {
@@ -109,9 +193,11 @@ const QUANTITY = /(?<![a-z0-9])(?:(\d{1,2})\s*x|x\s*(\d{1,2}))(?![a-z0-9])/;
 
 export function parse_indonesian_currency(segment: string): CurrencyParse {
   const original = segment.toLowerCase();
-  const qty = original.match(QUANTITY);
+  const expressions = find_expressions(original);
+  const overlaps = (start: number, end: number) => expressions.some((e) => start < e.end && end > e.start);
+  const qty = [...original.matchAll(new RegExp(QUANTITY.source, 'g'))].find((m) => !overlaps(m.index, m.index + m[0].length)) ?? null;
   // Kosongkan penanda jumlah tanpa menggeser index.
-  const text = qty ? original.replace(qty[0], ' '.repeat(qty[0].length)) : original;
+  const text = qty ? original.slice(0, qty.index) + ' '.repeat(qty[0].length) + original.slice(qty.index + qty[0].length) : original;
   const all = collect(text);
   const strong = all.filter((f) => f.strong);
   const result = (r: Partial<CurrencyParse>, used: Found[]): CurrencyParse => ({

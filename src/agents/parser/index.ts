@@ -1,4 +1,4 @@
-import { hasAnyNumber, parse_indonesian_currency, strongAmountSpans, type CurrencyParse } from '../../domain/money';
+import { find_expressions, hasAnyNumber, parse_indonesian_currency, strongAmountSpans, type CurrencyParse } from '../../domain/money';
 import { addDays } from '../../domain/period';
 import { titleCase } from '../../domain/text';
 import type { LocalDate, TxType } from '../../domain/types';
@@ -78,9 +78,12 @@ const linkOf = (delimiter: string): Link => (/[\n;]/.test(delimiter) ? 'break' :
 
 function tokenize(raw: string, knownBuckets: string[]): Part[] {
   // Nama kantong yang mengandung pemisah ("Jalan dan Jajan") tidak boleh terbelah.
-  const protectedSpans = knownBuckets
+  const protectedSpans: Array<readonly [number, number]> = knownBuckets
     .filter((name) => name.search(DELIMITER) >= 0)
     .flatMap((name) => [...raw.matchAll(new RegExp(escapeRegex(name), 'gi'))].map((m) => [m.index, m.index + m[0].length] as const));
+
+  // "jajan 15rb+8rb": "+" yang mengapit dua nominal adalah tambah, bukan pemisah item.
+  protectedSpans.push(...find_expressions(raw.toLowerCase()).map((e) => [e.start, e.end] as const));
 
   const parts: Part[] = [];
   let cursor = 0;

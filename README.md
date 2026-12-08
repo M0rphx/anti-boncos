@@ -62,6 +62,13 @@ Kartu "Pengingat harian" di tab Riwayat: toggle, jam (default 21:00, zona perang
 
 Tulis `freelance desain 500rb`, `bonus 300rb`, `jualan kaos 150rb`, `cashback 20rb`, dst. (kata kunci dikenali di awal kalimat: freelance, pemasukan, bonus, komisi, thr, cuan, jualan, refund, cashback, uang masuk, dapet duit). Tercatat sebagai `income`: menambah dana periode (sisa uang dan jatah harian naik) tanpa mengubah THP, dan bukan pengeluaran/tabungan. `gajian` tetap lewat Edit THP. Data lama kompatibel (`schema_version: 1`); catatan: klien versi lama yang membaca data berisi `income` akan menolaknya, jadi update semua perangkat sebelum memakai fitur ini.
 
+## Hitung otomatis, export CSV, tren tabungan
+
+- **Ekspresi hitung** di nominal: `kopi 22rb*2`, `22rb x 3`, `makan 135rb/3`, `jajan 15rb+8rb`, `bensin 50rb-5rb`. `+` yang diikuti nama item tetap memisahkan transaksi (`kopi 20rb + parkir 5rb` = 2 item). Hasil dibulatkan (`Math.round`), harus positif dan di bawah batas nominal.
+- **Export CSV** (Riwayat, kartu Cadangan data): kolom Tanggal, Periode, Jenis, Item, Kategori/Kantong, Nominal. UTF-8 dengan BOM; sel teks yang diawali `= + - @` diberi awalan `'` agar tidak dieksekusi sebagai rumus di Excel/Sheets.
+- **Tren Brankas Tabungan** (Riwayat): total saldo semua kantong dari `savings_ledger`; per bulan bila titiknya banyak.
+- **Catat lagi hari ini**: tombol di modal ubah transaksi, menyalin transaksi ke hari ini tanpa mengubah yang lama.
+
 ## Data
 
 - Tersimpan di LocalStorage browser, **tidak terenkripsi** (di cloud: terlindungi RLS, tapi tidak dienkripsi end-to-end, operator Supabase secara teknis bisa membacanya), per origin dan per device. Port beda = data beda, jadi data `npm run dev` (5173) tidak muncul di `preview` (4173).

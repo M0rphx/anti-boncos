@@ -1,5 +1,6 @@
+import { signedAmount } from '../../domain/ledger';
 import { addDays, diffDays, makeDate } from '../../domain/period';
-import { CATEGORIES, type Category, type LocalDate, type Period, type Transaction, type TxType } from '../../domain/types';
+import { CATEGORIES, type Category, type LocalDate, type Period, type SavingsLedger, type Transaction, type TxType } from '../../domain/types';
 
 /** Agregasi murni untuk grafik dan laporan. Tidak membaca state dan tidak menulis apa pun. */
 
@@ -172,3 +173,38 @@ export function nice_ceiling(value: number): number {
 }
 
 export const total_of = (values: readonly number[]): number => sum([...values]);
+
+/* ------------------------------------------------------ tren brankas tabungan */
+
+export interface TrendPoint {
+  date: LocalDate;
+  /** Total saldo semua kantong pada akhir hari itu. */
+  total: number;
+}
+
+/**
+ * Saldo total Brankas Tabungan dari waktu ke waktu, diturunkan dari savings_ledger
+ * (saldo tidak pernah disimpan). Satu titik per tanggal yang punya mutasi, ditutup dengan titik "hari ini".
+ * Bila lebih dari `max_points`, ditampilkan per bulan (saldo akhir bulan).
+ */
+export function savings_trend(ledger: readonly SavingsLedger[], today: LocalDate, max_points = 40): TrendPoint[] {
+  const entries = [...ledger].filter((e) => e.local_date <= today).sort((a, b) => a.local_date.localeCompare(b.local_date) || a.created_at.localeCompare(b.created_at));
+  if (entries.length === 0) return [];
+
+  const byDate = new Map<LocalDate, number>();
+  let running = 0;
+  for (const entry of entries) {
+    running += signedAmount(entry);
+    byDate.set(entry.local_date, running);
+  }
+  let points: TrendPoint[] = [...byDate].map(([date, total]) => ({ date, total }));
+  const last = points[points.length - 1]!;
+  if (last.date < today) points.push({ date: today, total: last.total });
+
+  if (points.length > max_points) {
+    const byMonth = new Map<string, TrendPoint>();
+    for (const point of points) byMonth.set(point.date.slice(0, 7), point); // titik terakhir tiap bulan menang
+    points = [...byMonth.values()];
+  }
+  return points;
+}

@@ -5,7 +5,8 @@ import { CATEGORIES, CATEGORY_LABEL, type Period } from '../../domain/types';
 import { can_undo_close, undo_close_period } from '../../services/closePeriod';
 import { update_cutoff_day, update_period_end } from '../../services/transactions';
 import { useStore } from '../../store';
-import { downloadBackup } from '../../components/download';
+import { downloadBackup, downloadText } from '../../components/download';
+import { csv_filename, transactions_to_csv } from '../../lib/csv';
 import { ImportButton } from '../../components/ImportButton';
 import { TransactionList } from '../../components/TransactionList';
 import { Button, Card, ConfirmModal, EmptyState, Field, Money, SectionTitle } from '../../components/ui';
@@ -66,6 +67,17 @@ export function RiwayatPage({ today }: { today: string }) {
               }}
             >
               Export backup
+            </Button>
+            <Button
+              icon="download"
+              disabled={data.transactions.length === 0}
+              onClick={() => {
+                const file = csv_filename(today);
+                downloadText(file, transactions_to_csv(data), 'text/csv;charset=utf-8');
+                useStore.getState().notify(`Diunduh: ${file}`);
+              }}
+            >
+              Export CSV
             </Button>
             <ImportButton replacesData />
           </div>

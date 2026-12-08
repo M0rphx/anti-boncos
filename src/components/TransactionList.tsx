@@ -3,7 +3,7 @@ import { parse_amount_field } from '../domain/money';
 import { formatDate, toLocalDate } from '../domain/period';
 import { filter_transactions } from '../agents/analyst/aggregate';
 import { CATEGORIES, CATEGORY_LABEL, type Category, type Period, type Transaction, type TxType } from '../domain/types';
-import { delete_transaction, update_transaction } from '../services/transactions';
+import { delete_transaction, duplicate_transaction_today, update_transaction } from '../services/transactions';
 import { useStore } from '../store';
 import { BucketSelect, CategorySelect, RememberToggle, TypeToggle, type BucketChoice } from './fields';
 import { Button, CategoryBadge, ConfirmModal, Field, Modal, Money, MoneyField, Notice, SavingBadge, IncomeBadge } from './ui';
@@ -180,6 +180,13 @@ function EditModal({ tx, period, onClose }: { tx: Transaction; period: Period; o
     else setError(result.message);
   };
 
+  /** Salinan baru bertanggal hari ini; transaksi ini sendiri tidak disentuh. */
+  const duplicate = () => {
+    const result = run((state, ctx) => duplicate_transaction_today(state, ctx, tx.id), { success: 'Dicatat lagi untuk hari ini', undoable: true, inlineError: true });
+    if (result.ok) onClose();
+    else setError(result.message);
+  };
+
   if (confirming) {
     return (
       <ConfirmModal
@@ -212,7 +219,7 @@ function EditModal({ tx, period, onClose }: { tx: Transaction; period: Period; o
         </Field>
         {corrected && <RememberToggle checked={remember} onChange={setRemember} />}
         {error && <Notice tone="danger">{error}</Notice>}
-        <div className="flex justify-between gap-2">
+        <div className="flex flex-wrap justify-between gap-2">
           <Button variant="danger" icon="trash" onClick={() => setConfirming(true)}>
             Hapus
           </Button>
@@ -220,6 +227,9 @@ function EditModal({ tx, period, onClose }: { tx: Transaction; period: Period; o
             Simpan perubahan
           </Button>
         </div>
+        <Button variant="secondary" className="w-full" onClick={duplicate}>
+          Catat lagi hari ini
+        </Button>
       </form>
     </Modal>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { compact_rupiah, MONTH_LONG, MONTH_SHORT, nice_ceiling, type DayPoint, type MonthPoint } from '../agents/analyst/aggregate';
+import { compact_rupiah, MONTH_LONG, MONTH_SHORT, nice_ceiling, type DayPoint, type MonthPoint, type TrendPoint } from '../agents/analyst/aggregate';
 import { formatRupiah } from '../domain/money';
 import { formatDate } from '../domain/period';
 import { CATEGORIES, CATEGORY_LABEL, type Category } from '../domain/types';
@@ -308,6 +308,94 @@ export function MonthlyTrendChart({ months, height = 210 }: { months: MonthPoint
           <LegendItem swatch={<Box color="var(--ink)" />}>Keluar</LegendItem>
           <LegendItem swatch={<Box color="var(--accent)" />}>Nabung</LegendItem>
         </ul>
+      </figcaption>
+    </figure>
+  );
+}
+
+/* ------------------------------------------------------ tren brankas tabungan */
+
+const dayNumber = (date: string) => Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))) / 86_400_000;
+
+/** Garis pertumbuhan total saldo Brankas Tabungan. Sumbu x mengikuti tanggal sebenarnya. */
+export function AssetTrendChart({ points, height = 200 }: { points: TrendPoint[]; height?: number }) {
+  const [ref, width] = useWidth<HTMLDivElement>();
+  const [hover, setHover] = useState<number | null>(null);
+  const [locked, setLocked] = useState<number | null>(null);
+  const active = hover ?? locked;
+  // Langkah lebih halus dari nice_ceiling supaya garis tidak menempel di dasar (2,4jt -> 4jt, bukan 5jt+).
+  const top = Math.max(...points.map((p) => p.total), 1) * 1.05;
+  const power = 10 ** Math.floor(Math.log10(top));
+  const max = (([1, 2, 4, 5, 6, 8, 10] as const).find((s) => s * power >= top) ?? 10) * power;
+  const plotW = Math.max(width - M.left - M.right - 6, 10);
+  const plotH = height - M.top - M.bottom;
+  const first = dayNumber(points[0]!.date);
+  const span = Math.max(dayNumber(points[points.length - 1]!.date) - first, 1);
+  const x = (i: number) => M.left + 3 + ((dayNumber(points[i]!.date) - first) / span) * plotW;
+  const y = (v: number) => M.top + plotH - (Math.max(v, 0) / max) * plotH;
+
+  const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)} ${y(p.total).toFixed(1)}`).join(' ');
+  const area = `${line} L${x(points.length - 1).toFixed(1)} ${M.top + plotH} L${x(0).toFixed(1)} ${M.top + plotH} Z`;
+  const nearest = (clientX: number, rect: DOMRect) => {
+    const px = clientX - rect.left;
+    let best = 0;
+    for (let i = 1; i < points.length; i++) if (Math.abs(x(i) - px) < Math.abs(x(best) - px)) best = i;
+    return best;
+  };
+  const current = active === null ? null : points[active];
+  const latest = points[points.length - 1]!;
+  const showDots = points.length <= 24;
+
+  return (
+    <figure>
+      <div ref={ref} style={{ minHeight: height }}>
+        {width > 0 && (
+          <svg width={width} height={height} role="group" aria-label={`Tren total tabungan, ${points.length} titik, terakhir ${formatRupiah(latest.total)}`} style={{ touchAction: 'pan-y' }}>
+            <YAxis max={max} plotH={plotH} plotW={plotW + 6} />
+            <path d={area} style={{ fill: 'var(--accent-soft)' }} pointerEvents="none" />
+            <path d={line} fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" style={{ stroke: 'var(--accent)' }} pointerEvents="none" />
+            {showDots &&
+              points.map((p, i) => <circle key={p.date} cx={x(i)} cy={y(p.total)} r={2.5} style={{ fill: 'var(--surface)', stroke: 'var(--accent)', strokeWidth: 1.5 }} pointerEvents="none" />)}
+            {active !== null && current && (
+              <g pointerEvents="none">
+                <line x1={x(active)} x2={x(active)} y1={M.top} y2={M.top + plotH} strokeWidth={1} style={{ stroke: 'var(--ink)', opacity: 0.35 }} />
+                <circle cx={x(active)} cy={y(current.total)} r={5} style={{ fill: 'var(--accent)', stroke: 'var(--surface)', strokeWidth: 2 }} />
+              </g>
+            )}
+            <text x={M.left} y={height - 6} textAnchor="start" className="num" style={{ ...fill('var(--muted)'), fontSize: 10 }}>
+              {formatDate(points[0]!.date, true)}
+            </text>
+            <text x={M.left + plotW + 6} y={height - 6} textAnchor="end" className="num" style={{ ...fill('var(--muted)'), fontSize: 10 }}>
+              {formatDate(latest.date, true)}
+            </text>
+            <rect
+              x={M.left}
+              y={M.top}
+              width={plotW + 6}
+              height={plotH}
+              fill="transparent"
+              tabIndex={0}
+              role="img"
+              aria-label={`Tren total tabungan. ${current ? `${formatDate(current.date, true)}: ${formatRupiah(current.total)}` : 'Gunakan panah kiri dan kanan untuk memilih titik.'}`}
+              className="cursor-pointer outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-[var(--ink)]"
+              onPointerMove={(e) => setHover(nearest(e.clientX, e.currentTarget.getBoundingClientRect()))}
+              onPointerLeave={() => setHover(null)}
+              onClick={(e) => {
+                const i = nearest(e.clientX, e.currentTarget.getBoundingClientRect());
+                setLocked((v) => (v === i ? null : i));
+              }}
+              onBlur={() => setHover(null)}
+              onKeyDown={(e) => {
+                if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+                e.preventDefault();
+                setHover((v) => Math.min(Math.max((v ?? locked ?? points.length - 1) + (e.key === 'ArrowRight' ? 1 : -1), 0), points.length - 1));
+              }}
+            />
+          </svg>
+        )}
+      </div>
+      <figcaption>
+        <Info>{current ? `${formatDate(current.date, true)}: ${formatRupiah(current.total)}` : `Sekarang ${formatRupiah(latest.total)}. ${HINT}`}</Info>
       </figcaption>
     </figure>
   );
