@@ -22,7 +22,9 @@ export function CatatPage({ today }: { today: string }) {
   const own = data.transactions.filter((t) => t.period_id === dashboard.period.id);
 
   const check = preview ? preview_issues(preview, data, { ...make_ctx(), today }, depositConfirmed) : null;
-  const total = preview?.reduce((a, i) => a + (i.amount ?? 0), 0) ?? 0;
+  // Pemasukan tidak ikut "Total" keluar; ditampilkan terpisah.
+  const total = preview?.reduce((a, i) => a + (i.type === 'income' ? 0 : i.amount ?? 0), 0) ?? 0;
+  const incomeTotal = preview?.reduce((a, i) => a + (i.type === 'income' ? i.amount ?? 0 : 0), 0) ?? 0;
   const hasPreview = preview !== null;
 
   useEffect(() => {
@@ -52,7 +54,7 @@ export function CatatPage({ today }: { today: string }) {
   };
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
       <aside className="space-y-4 lg:sticky lg:top-6 lg:order-2" aria-label="Ringkasan">
         <Summary dashboard={dashboard} />
         <div className="hidden lg:block">
@@ -73,7 +75,12 @@ export function CatatPage({ today }: { today: string }) {
                 Batal
               </Button>
               <p className="min-w-0 flex-1 truncate text-right text-sm text-muted">
-                Total <span className="num font-semibold text-ink">{formatRupiah(total)}</span>
+                Keluar <span className="num font-semibold text-ink">{formatRupiah(total)}</span>
+                {incomeTotal > 0 && (
+                  <>
+                    {' · '}Masuk <span className="num font-semibold text-accent">+{formatRupiah(incomeTotal)}</span>
+                  </>
+                )}
               </p>
               <Button variant="primary" icon="check" disabled={!check?.canSave} onClick={save}>
                 Simpan {preview.length} item

@@ -21,7 +21,8 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   lainnya: 'Lainnya',
 };
 
-export type TxType = 'expense' | 'saving_deposit';
+/** `income` = pemasukan tambahan di luar THP (freelance, bonus, jualan). Tanpa kategori dan tanpa kantong. */
+export type TxType = 'expense' | 'saving_deposit' | 'income';
 export type EntrySource = 'rule' | 'llm' | 'user';
 
 export type Disposition = 'sweep' | 'rollover' | 'deficit_carried' | 'deficit_covered' | 'none';
@@ -29,6 +30,8 @@ export type Disposition = 'sweep' | 'rollover' | 'deficit_carried' | 'deficit_co
 export interface ClosingSnapshot {
   total_expense: number;
   total_deposit: number;
+  /** Opsional: snapshot lama tanpa field ini tetap valid. */
+  total_income?: number;
   total_withdraw_to_budget: number;
   ending_remaining: number;
   disposition: Disposition;

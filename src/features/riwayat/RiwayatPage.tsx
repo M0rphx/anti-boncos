@@ -24,7 +24,7 @@ export function RiwayatPage({ today }: { today: string }) {
   const canClose = today > period.start_date;
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
       <div className="min-w-0 space-y-4">
         <Card>
           <p className="text-sm font-semibold text-muted">Periode berjalan</p>
@@ -151,6 +151,7 @@ function ClosedPeriod({ period }: { period: Period }) {
     ['THP', period.thp],
     ['Bawaan periode sebelumnya / penyesuaian', summary.carry_in],
     ['Dicairkan dari tabungan', snapshot.total_withdraw_to_budget],
+    ['Pemasukan tambahan', snapshot.total_income ?? 0],
     ['Pengeluaran konsumsi', snapshot.total_expense],
     ['Setoran tabungan', snapshot.total_deposit],
     ['Sisa akhir', snapshot.ending_remaining],
@@ -167,7 +168,7 @@ function ClosedPeriod({ period }: { period: Period }) {
         </summary>
         <div className="space-y-4 border-t border-line p-4">
           <dl className="space-y-1 text-sm">
-            {rows.map(([label, value]) => (
+            {rows.filter(([label, value]) => label !== 'Pemasukan tambahan' || value > 0).map(([label, value]) => (
               <div key={label} className="flex justify-between gap-3">
                 <dt className="text-muted">{label}</dt>
                 <dd>

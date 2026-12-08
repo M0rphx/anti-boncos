@@ -112,6 +112,7 @@ export function ClosePeriodModal({ today, onClose }: { today: string; onClose: (
                     ['THP', preview.summary.thp],
                     ['Bawaan', preview.summary.carry_in],
                     ['Dicairkan dari tabungan', preview.summary.total_withdraw_to_budget],
+                    ['Pemasukan tambahan', preview.summary.total_income],
                     ['Pengeluaran', -preview.summary.total_expense],
                     ['Disetor ke tabungan', -preview.summary.total_deposit],
                   ] as const

@@ -131,6 +131,7 @@ export function close_period_and_open_next(state: AppState, ctx: Ctx, options: C
     closing_snapshot: {
       total_expense: final.total_expense,
       total_deposit: final.total_deposit,
+      ...(final.total_income > 0 ? { total_income: final.total_income } : {}),
       total_withdraw_to_budget: final.total_withdraw_to_budget,
       ending_remaining: final.remaining,
       disposition: options.disposition,

@@ -6,17 +6,18 @@ import { Field } from './ui';
 export function TypeToggle({ value, onChange }: { value: TxType; onChange: (t: TxType) => void }) {
   const name = useId();
   return (
-    <fieldset className="inline-flex rounded-md border border-line-strong p-0.5">
+    <fieldset className="inline-flex min-w-0 max-w-full rounded-md border border-line-strong p-0.5">
       <legend className="sr-only">Jenis</legend>
       {(
         [
           ['expense', 'Pengeluaran'],
           ['saving_deposit', 'Nabung'],
+          ['income', 'Pemasukan'],
         ] as const
       ).map(([type, label]) => (
         <label
           key={type}
-          className="flex min-h-10 cursor-pointer items-center rounded-sm px-3 text-sm font-semibold text-muted has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-accent"
+          className="flex min-h-10 min-w-0 cursor-pointer items-center rounded-sm px-2 text-[13px] font-semibold sm:px-3 sm:text-sm text-muted has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-accent"
         >
           <input type="radio" name={name} className="sr-only" checked={value === type} onChange={() => onChange(type)} />
           {label}
@@ -54,7 +55,7 @@ export function BucketSelect({ value, suggestedName, onChange }: { value: Bucket
   const selected = value.bucket_id ?? (isSuggestion ? 'suggested' : isCustom ? CUSTOM : '');
 
   return (
-    <div className="space-y-2">
+    <div className="min-w-0 space-y-2">
       <Field label="Kantong">
         {(props) => (
           <select

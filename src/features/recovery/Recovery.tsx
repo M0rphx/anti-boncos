@@ -9,7 +9,7 @@ export function Recovery() {
   const error = useStore((s) => s.loadError)!;
   const [confirming, setConfirming] = useState(false);
   return (
-    <main className="mx-auto grid min-h-dvh max-w-lg content-center px-4">
+    <main className="mx-auto grid min-h-dvh max-w-lg grid-cols-1 content-center px-4">
       <Card className="space-y-4">
         <h1 className="text-xl font-bold">Data tidak bisa dibuka</h1>
         <Notice tone="danger">{error.message}</Notice>

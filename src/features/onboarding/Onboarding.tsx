@@ -40,7 +40,7 @@ export function Onboarding({ today }: { today: string }) {
   };
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-5xl content-center gap-8 px-4 py-8 lg:grid-cols-2 lg:gap-12">
+    <main className="mx-auto grid min-h-dvh max-w-5xl content-center grid-cols-1 gap-8 px-4 py-8 lg:grid-cols-2 lg:gap-12">
       <header className="self-center">
         <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl">Anti-Boncos</h1>
         <p className="mt-3 max-w-prose text-lg text-muted">Catat duit keluar pakai bahasa sehari-hari, dihitung dari tanggal gajian ke tanggal gajian. Tabungan dipisah di brankasnya sendiri.</p>

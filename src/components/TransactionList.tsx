@@ -6,7 +6,7 @@ import { CATEGORIES, CATEGORY_LABEL, type Category, type Period, type Transactio
 import { delete_transaction, update_transaction } from '../services/transactions';
 import { useStore } from '../store';
 import { BucketSelect, CategorySelect, RememberToggle, TypeToggle, type BucketChoice } from './fields';
-import { Button, CategoryBadge, ConfirmModal, Field, Modal, Money, MoneyField, Notice, SavingBadge } from './ui';
+import { Button, CategoryBadge, ConfirmModal, Field, Modal, Money, MoneyField, Notice, SavingBadge, IncomeBadge } from './ui';
 
 export function TransactionList({
   transactions: all,
@@ -61,14 +61,15 @@ export function TransactionList({
               onChange={(e) => {
                 const next = e.target.value as 'all' | TxType;
                 setTypeFilter(next);
-                if (next === 'saving_deposit') setCategoryFilter('all');
+                if (next !== 'all' && next !== 'expense') setCategoryFilter('all');
               }}
             >
               <option value="all">Semua jenis</option>
               <option value="expense">Pengeluaran</option>
               <option value="saving_deposit">Nabung</option>
+              <option value="income">Pemasukan</option>
             </select>
-            <select className="control" aria-label="Filter kategori" disabled={typeFilter === 'saving_deposit'} value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value as 'all' | Category)}>
+            <select className="control" aria-label="Filter kategori" disabled={typeFilter === 'saving_deposit' || typeFilter === 'income'} value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value as 'all' | Category)}>
               <option value="all">Semua kategori</option>
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -107,11 +108,14 @@ export function TransactionList({
                   <>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{t.item_name}</span>
-                      <span className="mt-1 block">
-                        {t.type === 'expense' ? <CategoryBadge category={t.category!} /> : <SavingBadge name={buckets.find((b) => b.id === t.bucket_id)?.name ?? '?'} />}
+                      <span className="mt-1 flex min-w-0">
+                        {t.type === 'expense' ? <CategoryBadge category={t.category!} /> : t.type === 'income' ? <IncomeBadge /> : <SavingBadge name={buckets.find((b) => b.id === t.bucket_id)?.name ?? '?'} />}
                       </span>
                     </span>
-                    <Money value={t.amount} className={`font-semibold ${t.type === 'saving_deposit' ? 'text-accent' : ''}`} />
+                    <span className={`num shrink-0 font-semibold ${t.type === 'expense' ? '' : 'text-accent'}`}>
+                      {t.type === 'income' && '+'}
+                      <Money value={t.amount} />
+                    </span>
                   </>
                 );
                 return (
@@ -156,7 +160,7 @@ function EditModal({ tx, period, onClose }: { tx: Transaction; period: Period; o
   const [error, setError] = useState('');
   const [confirming, setConfirming] = useState(false);
 
-  const corrected = type === tx.type && (type === 'expense' ? category !== tx.category : bucket.bucket_id !== tx.bucket_id);
+  const corrected = type === tx.type && type !== 'income' && (type === 'expense' ? category !== tx.category : bucket.bucket_id !== tx.bucket_id);
   const { run } = useStore.getState();
 
   const save = () => {
@@ -166,7 +170,7 @@ function EditModal({ tx, period, onClose }: { tx: Transaction; period: Period; o
           type,
           item_name: name,
           amount: parse_amount_field(amount) ?? 0,
-          ...(type === 'expense' ? { category } : bucket),
+          ...(type === 'expense' ? { category } : type === 'income' ? {} : bucket),
           local_date: date,
           learn: corrected && remember,
         }),
@@ -202,7 +206,7 @@ function EditModal({ tx, period, onClose }: { tx: Transaction; period: Period; o
         <TypeToggle value={type} onChange={setType} />
         <Field label="Nama">{(p) => <input {...p} className="control" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
         <MoneyField label="Nominal" value={amount} onChange={setAmount} />
-        {type === 'expense' ? <CategorySelect value={category} onChange={setCategory} /> : <BucketSelect value={bucket} onChange={setBucket} />}
+        {type === 'expense' ? <CategorySelect value={category} onChange={setCategory} /> : type === 'income' ? null : <BucketSelect value={bucket} onChange={setBucket} />}
         <Field label="Tanggal">
           {(p) => <input {...p} type="date" className="control" min={period.start_date} max={toLocalDate(new Date())} value={date} onChange={(e) => setDate(e.target.value)} />}
         </Field>

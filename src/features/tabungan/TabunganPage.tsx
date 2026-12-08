@@ -44,7 +44,7 @@ export function TabunganPage() {
   const close = () => setAction(null);
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
       <div className="min-w-0 space-y-4">
         <Card className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -58,7 +58,7 @@ export function TabunganPage() {
           </Button>
         </Card>
 
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {buckets.map((bucket) => {
             const balance = balances[bucket.id] ?? 0;
             return (

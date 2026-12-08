@@ -20,6 +20,7 @@ export interface DayPoint {
   /** Pengeluaran tanpa tagihan wajib: dasar perhitungan batas aman harian. */
   variable: number;
   saving: number;
+  income: number;
 }
 
 /** Satu titik per hari, termasuk hari kosong, dari start sampai end (inklusif). */
@@ -29,7 +30,7 @@ export function daily_series(transactions: readonly Transaction[], start: LocalD
   const days = new Map<LocalDate, DayPoint>();
   for (let i = 0; i < length; i++) {
     const date = addDays(start, i);
-    days.set(date, { date, expense: 0, variable: 0, saving: 0 });
+    days.set(date, { date, expense: 0, variable: 0, saving: 0, income: 0 });
   }
   for (const t of transactions) {
     const day = days.get(t.local_date);
@@ -37,7 +38,8 @@ export function daily_series(transactions: readonly Transaction[], start: LocalD
     if (t.type === 'expense') {
       day.expense += t.amount;
       if (t.category !== 'tagihan_wajib') day.variable += t.amount;
-    } else day.saving += t.amount;
+    } else if (t.type === 'income') day.income += t.amount;
+    else day.saving += t.amount;
   }
   return [...days.values()];
 }
@@ -46,18 +48,20 @@ export interface MonthPoint {
   month: number; // 1-12
   expense: number;
   saving: number;
+  income: number;
   count: number;
 }
 
 /** Selalu 12 titik, Januari sampai Desember. */
 export function monthly_series(transactions: readonly Transaction[], year: number): MonthPoint[] {
-  const months: MonthPoint[] = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, expense: 0, saving: 0, count: 0 }));
+  const months: MonthPoint[] = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, expense: 0, saving: 0, income: 0, count: 0 }));
   for (const t of transactions) {
     if (yearOf(t.local_date) !== year) continue;
     const point = months[monthOf(t.local_date) - 1];
     if (!point) continue;
     point.count++;
     if (t.type === 'expense') point.expense += t.amount;
+    else if (t.type === 'income') point.income += t.amount;
     else point.saving += t.amount;
   }
   return months;
@@ -66,6 +70,8 @@ export function monthly_series(transactions: readonly Transaction[], year: numbe
 export interface RangeSummary {
   total_expense: number;
   total_saving: number;
+  /** Pemasukan tambahan di luar THP. */
+  total_income: number;
   count: number;
   by_category: Record<Category, number>;
   /** Bulan yang punya minimal satu catatan. */
@@ -79,17 +85,20 @@ export function summarize_transactions(transactions: readonly Transaction[]): Ra
   const months = new Set<string>();
   let total_expense = 0;
   let total_saving = 0;
+  let total_income = 0;
   for (const t of transactions) {
     months.add(t.local_date.slice(0, 7));
     if (t.type === 'expense') {
       total_expense += t.amount;
       by_category[t.category ?? 'lainnya'] += t.amount;
-    } else total_saving += t.amount;
+    } else if (t.type === 'income') total_income += t.amount;
+    else total_saving += t.amount;
   }
   const active_months = months.size;
   return {
     total_expense,
     total_saving,
+    total_income,
     count: transactions.length,
     by_category,
     active_months,
@@ -124,7 +133,7 @@ export interface TransactionFilter {
   category: 'all' | Category;
 }
 
-/** Setoran tabungan tidak punya kategori, jadi filter kategori hanya meloloskan pengeluaran. */
+/** Setoran tabungan dan pemasukan tidak punya kategori, jadi filter kategori hanya meloloskan pengeluaran. */
 export function filter_transactions(transactions: readonly Transaction[], filter: TransactionFilter): Transaction[] {
   const query = filter.query.trim().toLowerCase();
   return transactions.filter(

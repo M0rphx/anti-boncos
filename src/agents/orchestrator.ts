@@ -64,6 +64,10 @@ const classify = (type: TxType, item_name: string, target_bucket: string | null,
   classify_transaction_or_saving({ type, item_name, target_bucket }, { rules: state.category_rules, buckets: state.savings_buckets });
 
 function withClassification(item: PreviewItem, result: Classification): PreviewItem {
+  // Pemasukan tidak punya kategori maupun kantong.
+  if (item.type === 'income') {
+    return { ...item, category_unsure: false, bucket_id: undefined, new_bucket_name: undefined, suggested_bucket_id: undefined, suggested_new_name: undefined, bucket_needs_confirmation: false, bucket_confirmed: false };
+  }
   if (item.type === 'expense') {
     const category = result.category ?? 'lainnya';
     return { ...item, category, suggested_category: category, category_unsure: result.needs_confirmation };
@@ -132,7 +136,7 @@ export function edit_preview_item(item: PreviewItem, edit: PreviewEdit, state: A
   switch (edit.field) {
     case 'name': {
       const next = { ...item, item_name: edit.value };
-      const touched = item.type === 'expense' ? item.category_touched : item.bucket_touched;
+      const touched = item.type === 'expense' ? item.category_touched : item.type === 'income' ? true : item.bucket_touched;
       return touched ? next : withClassification(next, classify(item.type, edit.value, bucketNameFrom(edit.value), state));
     }
     case 'amount_text':
@@ -167,7 +171,9 @@ export function edit_preview_item(item: PreviewItem, edit: PreviewEdit, state: A
 }
 
 export const was_corrected = (item: PreviewItem): boolean =>
-  item.type === 'expense'
+  item.type === 'income'
+    ? false
+    : item.type === 'expense'
     ? item.category_touched && item.category !== item.suggested_category
     : item.bucket_touched && (item.bucket_id !== item.suggested_bucket_id || item.new_bucket_name !== item.suggested_new_name);
 
@@ -185,7 +191,7 @@ function item_issues(item: PreviewItem, state: AppState, ctx: Ctx): Issue[] {
     else block('missing_amount', 'Nominalnya belum ada.');
   } else if (!isAmount(item.amount)) block('invalid_amount', 'Nominal harus lebih dari nol.');
   else if (!item.amount_confirmed) block('ambiguous_amount', 'Cek nominalnya, lalu pilih yang benar.');
-  else if (period && period.thp > 0 && item.amount > period.thp / 2 && !item.large_confirmed) {
+  else if (item.type !== 'income' && period && period.thp > 0 && item.amount > period.thp / 2 && !item.large_confirmed) {
     block('large_amount', `${formatRupiah(item.amount)} itu lebih dari separuh THP. Yakin?`);
   }
 
@@ -195,7 +201,7 @@ function item_issues(item: PreviewItem, state: AppState, ctx: Ctx): Issue[] {
       const name = state.savings_buckets.find((b) => b.id === item.bucket_id)?.name;
       block('confirm_bucket', name ? `Masukkan ke kantong ${name}?` : `Buat kantong baru "${item.new_bucket_name}"?`);
     }
-  } else if (item.category_unsure) warn('check_category', 'Kategorinya tebakan, cek dulu.');
+  } else if (item.type === 'expense' && item.category_unsure) warn('check_category', 'Kategorinya tebakan, cek dulu.');
 
   if (period) {
     if (!isValidLocalDate(item.local_date)) block('date_outside_period', 'Isi tanggalnya.');
@@ -225,7 +231,8 @@ export function preview_issues(
   const period = activePeriod(state);
   if (period && !depositConfirmed && items.some((i) => i.type === 'saving_deposit')) {
     const { remaining } = calculate_period_summary(period, state.transactions, state.savings_ledger);
-    const after = remaining - items.reduce((a, i) => a + (i.amount ?? 0), 0);
+    // Pemasukan di batch yang sama menambah dana, jadi tidak dihitung sebagai pengurang.
+    const after = remaining + items.reduce((a, i) => a + (i.type === 'income' ? i.amount ?? 0 : -(i.amount ?? 0)), 0);
     if (after < 0) batch.push({ code: 'deposit_exceeds_remaining', message: `Setelah disimpan, sisa jadi ${formatRupiah(after)}.`, blocking: true });
   }
   const canSave = items.length > 0 && ![...Object.values(byItem).flat(), ...batch].some((i) => i.blocking);
@@ -237,7 +244,7 @@ export function to_commit_items(items: PreviewItem[], raw: string): CommitItem[]
     type: i.type,
     item_name: i.item_name,
     amount: i.amount ?? 0,
-    ...(i.type === 'expense' ? { category: i.category } : { bucket_id: i.bucket_id, new_bucket_name: i.new_bucket_name }),
+    ...(i.type === 'expense' ? { category: i.category } : i.type === 'income' ? {} : { bucket_id: i.bucket_id, new_bucket_name: i.new_bucket_name }),
     local_date: i.local_date,
     raw_input: raw,
     source: was_corrected(i) ? 'user' : 'rule',

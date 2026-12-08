@@ -45,8 +45,13 @@ export function Summary({ dashboard }: { dashboard: Dashboard }) {
           <Money value={summary.remaining} />
         </p>
         <div className="mt-1 flex items-center justify-between gap-2 text-sm text-muted">
-          <span>
+          <span className="min-w-0">
             THP <Money value={period.thp} />
+            {summary.total_income > 0 && (
+              <>
+                {' · '}Tambahan <span className="font-semibold text-accent">+<Money value={summary.total_income} /></span>
+              </>
+            )}
           </span>
           <Button variant="ghost" className="!px-2 -mr-2 underline underline-offset-4" onClick={() => setEditing(true)}>
             Ubah THP

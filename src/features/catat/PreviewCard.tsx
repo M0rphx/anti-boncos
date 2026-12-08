@@ -28,7 +28,7 @@ export function PreviewCard({ item, issues }: { item: PreviewItem; issues: Issue
 
   return (
     <li data-testid="preview-card" className={`rounded-lg border bg-surface p-3 sm:p-4 ${blocked ? 'border-warn' : 'border-line'}`}>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex min-w-0 items-center justify-between gap-2">
         <TypeToggle value={item.type} onChange={(value) => edit({ field: 'type', value })} />
         <IconButton icon="close" label={`Buang ${item.item_name || 'item'}`} onClick={() => removeItem(item.temp_id)} />
       </div>
@@ -46,8 +46,8 @@ export function PreviewCard({ item, issues }: { item: PreviewItem; issues: Issue
         />
         {item.type === 'expense' ? (
           <CategorySelect value={item.category} onChange={(value) => edit({ field: 'category', value })} />
-        ) : (
-          <div className="col-span-2">
+        ) : item.type === 'income' ? null : (
+          <div className="col-span-2 min-w-0">
             <BucketSelect
               value={{ bucket_id: item.bucket_id, new_bucket_name: item.new_bucket_name }}
               suggestedName={item.suggested_new_name}

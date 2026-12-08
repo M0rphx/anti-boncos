@@ -31,7 +31,14 @@ export interface ParseResult {
 
 const SAVING = /(?<![a-z])(nabung|nabungin|menabung|tabung(?!\s*(?:gas|elpiji|lpg|oksigen|\d+\s*kg(?![a-z])))|sisihin|sisihkan|setor(?:an)?\s+(?:ke\s+)?tabungan|simpen\s+ke|simpan\s+ke)(?![a-z])/;
 const GAS_CYLINDER = /(?<![a-z])(isi|beli|tukar|ganti)\s+tabung(?![a-z])/;
-const INCOME = /^(gajian|gaji\s+(?:masuk|cair)|dapet|dapat|dpt|terima|pemasukan|bonus|thr)(?![a-z])/;
+/** Gaji pokok = THP: diatur lewat Edit THP, bukan dicatat sebagai transaksi. */
+const SALARY = /^(?:(?:kemarin|kemaren|tadi|barusan|kmrn)\s+)*(gajian|gaji\s+(?:masuk|cair))(?![a-z])/;
+/**
+ * Pemasukan tambahan. Hanya dikenali di AWAL segmen ("freelance desain 500rb", "dapet duit 200rb"),
+ * supaya "kasih thr ponakan 200rb" atau "tiket masuk 20rb" tetap pengeluaran.
+ */
+const EXTRA_INCOME =
+  /^(?:(?:kemarin|kemaren|tadi|barusan|kmrn)\s+)*(?:(?:hasil|dari|ada)\s+)?(?:(?:dapet|dapat|dpt|terima)(?!\s+kasih)(?![a-z])|(?:freelancer?|pemasukan|bonus|komisi|thr|cuan|jualan|refund|cashback|(?:duit|uang|dana)\s+masuk|masuk(?!\s+angin))(?![a-z]))/;
 const WITHDRAW = /(?<![a-z])(tarik|ambil|pakai|pake|cairin|cairkan)(?![a-z])/;
 const VAULT_WORDS = /(?<![a-z])(tabungan|duit darurat|dana darurat)(?![a-z])/;
 
@@ -161,11 +168,12 @@ export const split_input_segments = (raw: string, knownBuckets: string[] = []): 
 
 export function detect_intent(segment: string, knownBuckets: string[] = []): TxType | 'unsupported' {
   const s = segment.toLowerCase().trim();
-  if (INCOME.test(s)) return 'unsupported';
+  if (SALARY.test(s)) return 'unsupported';
   if (WITHDRAW.test(s)) {
     const namesBucket = knownBuckets.some((b) => new RegExp(`(?<![a-z0-9])${escapeRegex(b.toLowerCase())}(?![a-z0-9])`).test(s));
     if (VAULT_WORDS.test(s) || namesBucket) return 'unsupported';
   }
+  if (EXTRA_INCOME.test(s)) return 'income';
   if (SAVING.test(s) && !GAS_CYLINDER.test(s)) return 'saving_deposit';
   return 'expense';
 }
@@ -221,7 +229,7 @@ export function extract_item_and_bucket(
 }
 
 const MESSAGES: Partial<Record<ParseIssueCode, string>> = {
-  unsupported_intent: 'Ini penarikan atau pemasukan. Pakai tab Tabungan (Pakai/Cairkan) atau Edit THP.',
+  unsupported_intent: 'Ini penarikan tabungan atau gaji. Pakai tab Tabungan (Pakai/Cairkan) atau Edit THP. Pemasukan tambahan: tulis "freelance desain 500rb".',
   input_too_long: `Maksimal ${MAX_INPUT} karakter sekali catat.`,
 };
 

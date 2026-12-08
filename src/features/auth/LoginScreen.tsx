@@ -31,7 +31,7 @@ export function LoginScreen() {
   };
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-md content-center gap-4 px-4 py-8">
+    <main className="mx-auto grid min-h-dvh max-w-md grid-cols-1 content-center gap-4 px-4 py-8">
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight">Anti-Boncos</h1>
         <p className="mt-1 text-sm text-muted">{signing ? 'Masuk supaya data lu tersimpan di cloud dan bisa dibuka dari perangkat lain.' : 'Buat akun untuk sinkronisasi antar perangkat.'}</p>

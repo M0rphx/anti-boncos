@@ -10,13 +10,14 @@ const amount = z.number().int().positive().max(MAX_AMOUNT);
 const moneyOrZero = z.number().int().min(0).max(MAX_AMOUNT);
 const signedMoney = z.number().int().min(-MAX_AMOUNT).max(MAX_AMOUNT);
 const text = z.string().max(500);
-const txType = z.enum(['expense', 'saving_deposit']);
+const txType = z.enum(['expense', 'saving_deposit', 'income']);
 const category = z.enum(CATEGORIES);
 const list = <T extends z.ZodType>(item: T) => z.array(item).max(100_000);
 
 const closingSnapshot = z.object({
   total_expense: moneyOrZero,
   total_deposit: moneyOrZero,
+  total_income: moneyOrZero.optional(),
   total_withdraw_to_budget: moneyOrZero,
   ending_remaining: signedMoney,
   disposition: z.enum(['sweep', 'rollover', 'deficit_carried', 'deficit_covered', 'none']),

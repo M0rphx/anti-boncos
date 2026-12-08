@@ -23,11 +23,13 @@ export function ReportSection({ today }: { today: string }) {
       ? ([
           ['Total keluar', summary.total_expense],
           ['Total nabung', summary.total_saving],
+          ...(summary.total_income > 0 ? ([['Pemasukan tambahan', summary.total_income]] as const) : []),
           ['Rata-rata keluar per bulan', summary.avg_expense_per_month],
         ] as const)
       : ([
           ['Total keluar', summary.total_expense],
           ['Total nabung', summary.total_saving],
+          ...(summary.total_income > 0 ? ([['Pemasukan tambahan', summary.total_income]] as const) : []),
         ] as const);
 
   return (

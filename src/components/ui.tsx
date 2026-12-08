@@ -60,7 +60,7 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
   const id = useId();
   const noteId = `${id}-note`;
   return (
-    <div>
+    <div className="min-w-0">
       <label htmlFor={id} className="mb-1 block text-sm font-semibold">
         {label}
       </label>
@@ -98,16 +98,23 @@ const CATEGORY_COLOR: Record<Category, string> = {
 export const categoryColor = (c: Category) => CATEGORY_COLOR[c];
 
 export const CategoryBadge = ({ category }: { category: Category }) => (
-  <span className="inline-flex items-center gap-1.5 rounded-sm border border-line px-1.5 py-0.5 text-xs font-medium text-muted">
-    <span className="size-2 rounded-full" style={{ background: CATEGORY_COLOR[category] }} aria-hidden="true" />
+  <span className="inline-flex max-w-full items-center gap-1.5 rounded-sm border border-line px-1.5 py-0.5 text-xs font-medium text-muted">
+    <span className="size-2 shrink-0 rounded-full" style={{ background: CATEGORY_COLOR[category] }} aria-hidden="true" />
     {CATEGORY_LABEL[category]}
   </span>
 );
 
 export const SavingBadge = ({ name }: { name: string }) => (
+  <span className="inline-flex max-w-full items-center gap-1 rounded-sm bg-accent-soft px-1.5 py-0.5 text-xs font-semibold text-accent">
+    <Icon name="tabungan" className="size-3 shrink-0" />
+    <span className="truncate">Nabung: {name}</span>
+  </span>
+);
+
+export const IncomeBadge = () => (
   <span className="inline-flex items-center gap-1 rounded-sm bg-accent-soft px-1.5 py-0.5 text-xs font-semibold text-accent">
-    <Icon name="tabungan" className="size-3" />
-    Nabung: {name}
+    <Icon name="check" className="size-3" />
+    Pemasukan
   </span>
 );
 
@@ -130,7 +137,7 @@ const TONES = {
 export const Notice = ({ tone, children, action }: { tone: keyof typeof TONES; children: ReactNode; action?: ReactNode }) => (
   <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md px-3 py-2 text-sm font-medium ${TONES[tone].box}`}>
     <Icon name={TONES[tone].icon} className="size-4" />
-    <span className="min-w-0 flex-1">{children}</span>
+    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{children}</span>
     {action}
   </div>
 );

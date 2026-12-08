@@ -44,6 +44,10 @@ function validateDraft(draft: EntryDraft, period: Period, today: LocalDate, chec
   return null;
 }
 
+/** Pemasukan tidak punya kategori maupun kantong; setoran hanya kantong; pengeluaran hanya kategori. */
+const classification_of = (type: TxType, bucket_id: ID | undefined, category: Category | undefined): { bucket_id?: ID; category?: Category } =>
+  type === 'income' ? {} : bucket_id ? { bucket_id } : { category };
+
 /** Cari kantong (termasuk yang diarsipkan) atau buat baru. */
 function resolveBucket(buckets: SavingsBucket[], ctx: Ctx, draft: EntryDraft): { buckets: SavingsBucket[]; id: ID } | Failure {
   const name = cleanName(draft.new_bucket_name ?? '');
@@ -96,7 +100,7 @@ export function commit_transactions(state: AppState, ctx: Ctx, items: CommitItem
       type: item.type,
       item_name: cleanName(item.item_name),
       amount: item.amount,
-      ...(bucket_id ? { bucket_id } : { category: item.category }),
+      ...classification_of(item.type, bucket_id, item.category),
       local_date: item.local_date,
       created_at: ctx.now,
       updated_at: ctx.now,
@@ -105,7 +109,7 @@ export function commit_transactions(state: AppState, ctx: Ctx, items: CommitItem
     };
     transactions.push(tx);
     if (tx.type === 'saving_deposit') ledger.push(depositEntry(tx, ctx.newId(), ctx.now));
-    if (item.learn) rules = learn_from_correction(tx, { category: tx.category, bucket_id: tx.bucket_id }, rules, ctx);
+    if (item.learn && tx.type !== 'income') rules = learn_from_correction(tx, { category: tx.category, bucket_id: tx.bucket_id }, rules, ctx);
   }
 
   return {
@@ -150,7 +154,7 @@ export function update_transaction(state: AppState, ctx: Ctx, id: ID, draft: Ent
     type: draft.type,
     item_name: cleanName(draft.item_name),
     amount: draft.amount,
-    ...(bucket_id ? { bucket_id } : { category: draft.category }),
+    ...classification_of(draft.type, bucket_id, draft.category),
     local_date: draft.local_date,
     updated_at: ctx.now,
     source: 'user',
@@ -164,7 +168,7 @@ export function update_transaction(state: AppState, ctx: Ctx, id: ID, draft: Ent
     savings_buckets: buckets,
     transactions: state.transactions.map((t) => (t.id === id ? next : t)),
     savings_ledger: ledger,
-    category_rules: draft.learn
+    category_rules: draft.learn && next.type !== 'income'
       ? learn_from_correction(next, { category: next.category, bucket_id: next.bucket_id }, state.category_rules, ctx)
       : state.category_rules,
   };

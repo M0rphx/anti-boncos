@@ -82,9 +82,9 @@ describe('segmentasi dan niat', () => {
     expect(detect_intent('tabung 22rb')).toBe('saving_deposit');
     expect(detect_intent('buku tabungan 10rb')).toBe('expense');
   });
-  it('pemasukan dan penarikan tidak dicatat sebagai pengeluaran', () => {
+  it('gaji dan penarikan tidak dicatat sebagai pengeluaran; pemasukan tambahan jadi income', () => {
     expect(detect_intent('gajian 6jt')).toBe('unsupported');
-    expect(detect_intent('dapet duit 100rb')).toBe('unsupported');
+    expect(detect_intent('dapet duit 100rb')).toBe('income');
     expect(detect_intent('ambil beli hape 200rb', ['Beli Hape'])).toBe('unsupported');
     expect(detect_intent('traktir gajian 100rb')).toBe('expense');
   });

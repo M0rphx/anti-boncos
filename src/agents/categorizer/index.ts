@@ -101,6 +101,7 @@ export function classify_transaction_or_saving(
   item: { type: TxType; item_name: string; target_bucket?: string | null },
   ctx: { rules: readonly CategoryRule[]; buckets: readonly SavingsBucket[] },
 ): Classification {
+  if (item.type === 'income') return { matched_by: 'fallback', confidence: 1, needs_confirmation: false };
   const keyword = normalize_keyword(item.item_name);
   const rule = findRule(keyword, item.type, ctx.rules);
 

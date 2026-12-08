@@ -102,6 +102,9 @@
 @utility control {
   min-height: 2.75rem;
   width: 100%;
+  /* select dengan opsi panjang tidak boleh melebarkan kolom grid/flex */
+  min-width: 0;
+  max-width: 100%;
   border-radius: var(--radius-md);
   border: 1px solid var(--line-strong);
   background: var(--surface);

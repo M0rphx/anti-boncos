@@ -58,6 +58,10 @@ Cara kerjanya:
 
 Kartu "Pengingat harian" di tab Riwayat: toggle, jam (default 21:00, zona perangkat), **Tes notifikasi**, dan fallback **file .ics** (acara harian berulang di kalender). Web Push sungguhan butuh login Supabase + `VITE_VAPID_PUBLIC_KEY`; tanpa itu kartu menampilkan statusnya dan fallback tetap jalan. Setup lengkap (VAPID, secrets, Edge Function, cron per jam): `docs/push-setup.md`.
 
+## Pemasukan tambahan (di luar THP)
+
+Tulis `freelance desain 500rb`, `bonus 300rb`, `jualan kaos 150rb`, `cashback 20rb`, dst. (kata kunci dikenali di awal kalimat: freelance, pemasukan, bonus, komisi, thr, cuan, jualan, refund, cashback, uang masuk, dapet duit). Tercatat sebagai `income`: menambah dana periode (sisa uang dan jatah harian naik) tanpa mengubah THP, dan bukan pengeluaran/tabungan. `gajian` tetap lewat Edit THP. Data lama kompatibel (`schema_version: 1`); catatan: klien versi lama yang membaca data berisi `income` akan menolaknya, jadi update semua perangkat sebelum memakai fitur ini.
+
 ## Data
 
 - Tersimpan di LocalStorage browser, **tidak terenkripsi** (di cloud: terlindungi RLS, tapi tidak dienkripsi end-to-end, operator Supabase secara teknis bisa membacanya), per origin dan per device. Port beda = data beda, jadi data `npm run dev` (5173) tidak muncul di `preview` (4173).
@@ -67,4 +71,4 @@ Kartu "Pengingat harian" di tab Riwayat: toggle, jam (default 21:00, zona perang
 
 `npm run preview -- --host` membuka app ke semua orang di jaringan (jangan di Wi-Fi publik). Lewat HTTP IP LAN, service worker tidak aktif (tidak bisa install/offline), dan datanya terpisah dari laptop. Untuk dipakai beneran di HP, deploy `dist/` ke hosting HTTPS; header keamanan ada di `public/_headers` (format Netlify/Cloudflare Pages).
 
-Dokumen desain: `docs/`.
+Dokumen desain: `docs/`. Audit overflow layar sempit: `npm run build && npx vite preview --port 4173`, lalu `W=360 npm run e2e:overflow` (butuh Playwright).

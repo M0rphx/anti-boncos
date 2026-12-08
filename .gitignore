@@ -6,7 +6,3 @@ anti-boncos-backup*.json
 .env
 .env.*
 !.env.example
-
-# Supabase CLI temp
-supabase/.temp/
-**/.temp/

@@ -40,6 +40,7 @@ export function checkInvariants(state: AppState): string[] {
   for (const t of state.transactions) {
     if (!periods.has(t.period_id)) errors.push(`transaksi ${t.id}: periode tidak ada`);
     if (t.type === 'expense' && (!t.category || t.bucket_id)) errors.push(`transaksi ${t.id}: pengeluaran tanpa kategori valid`);
+    if (t.type === 'income' && (t.category || t.bucket_id)) errors.push(`transaksi ${t.id}: pemasukan tidak boleh punya kategori atau kantong`);
     if (t.type === 'saving_deposit' && (!t.bucket_id || deposits.get(t.id) !== 1)) {
       errors.push(`transaksi ${t.id}: setoran harus punya tepat satu ledger`);
     }

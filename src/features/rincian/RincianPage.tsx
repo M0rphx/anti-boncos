@@ -33,7 +33,7 @@ export function RincianPage({ today }: { today: string }) {
   ] as const;
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
       <aside className="space-y-4 lg:order-2" aria-label="Ringkasan">
         <Summary dashboard={dashboard} />
         <div className="hidden lg:block">
@@ -49,7 +49,7 @@ export function RincianPage({ today }: { today: string }) {
           <div className="flex h-4 gap-0.5 overflow-hidden rounded-sm bg-sunken" aria-hidden="true">
             {segments.map((s) => s.value > 0 && <div key={s.label} style={{ width: `${(s.value / scale) * 100}%`, background: s.color }} />)}
           </div>
-          <dl className="mt-3 grid gap-2 sm:grid-cols-3">
+          <dl className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
             {segments.map((s) => (
               <div key={s.label} className="flex items-center justify-between gap-2 sm:block">
                 <dt className="flex items-center gap-2 text-sm text-muted">
@@ -72,7 +72,7 @@ export function RincianPage({ today }: { today: string }) {
           </dl>
         </Card>
 
-        <div className="grid items-start gap-4 xl:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
           <Card>
             <SectionTitle aside={<Money value={summary.total_expense} />}>Ke mana uangnya pergi</SectionTitle>
             {categories.length ? (
@@ -113,8 +113,8 @@ export function RincianPage({ today }: { today: string }) {
                   return (
                     <li key={id}>
                       <div className="mb-1 flex justify-between gap-2 text-sm">
-                        <span className="font-medium">{name}</span>
-                        <Money value={amount} className="text-accent" />
+                        <span className="min-w-0 truncate font-medium" title={name}>{name}</span>
+                        <Money value={amount} className="shrink-0 text-accent" />
                       </div>
                       <Bar value={amount / summary.total_deposit} label={name} />
                     </li>

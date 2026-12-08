@@ -8,6 +8,8 @@ export interface Summary {
   carry_in: number;
   total_expense: number;
   total_deposit: number;
+  /** Pemasukan tambahan di luar THP. Menambah dana tersedia, bukan THP. */
+  total_income: number;
   total_withdraw_to_budget: number;
   remaining: number;
   available: number;
@@ -42,10 +44,13 @@ export function calculate_period_summary(period: Period, transactions: readonly 
   const deposits_by_bucket: Record<ID, number> = {};
   let total_expense = 0;
   let total_deposit = 0;
+  let total_income = 0;
   for (const t of own) {
     if (t.type === 'expense') {
       total_expense += t.amount;
       by_category[t.category ?? 'lainnya'] += t.amount;
+    } else if (t.type === 'income') {
+      total_income += t.amount;
     } else {
       total_deposit += t.amount;
       deposits_by_bucket[t.bucket_id!] = (deposits_by_bucket[t.bucket_id!] ?? 0) + t.amount;
@@ -55,13 +60,14 @@ export function calculate_period_summary(period: Period, transactions: readonly 
     ledger.filter((l) => l.period_id === period.id && l.type === 'withdraw_to_budget').map((l) => l.amount),
   );
   const carry_in = period.rollover_in + period.opening_adjustment;
-  const available = period.thp + carry_in + total_withdraw_to_budget;
+  const available = period.thp + carry_in + total_withdraw_to_budget + total_income;
   return {
     period_id: period.id,
     thp: period.thp,
     carry_in,
     total_expense,
     total_deposit,
+    total_income,
     total_withdraw_to_budget,
     remaining: available - total_expense - total_deposit,
     available,
