@@ -68,7 +68,7 @@ export function TabunganPage() {
                     <h2 className="truncate font-bold">{bucket.name}</h2>
                     {bucket.is_default_sweep && <p className="text-xs text-muted">Tujuan sweep utama</p>}
                   </div>
-                  <Button variant="ghost" className="-mt-2 -mr-2" onClick={() => setAction({ kind: 'manage', bucket })} aria-label={`Kelola ${bucket.name}`}>
+                  <Button variant="secondary" className="!min-h-10 shrink-0 whitespace-nowrap !px-3 text-sm" onClick={() => setAction({ kind: 'manage', bucket })} aria-label={`Kelola ${bucket.name}`}>
                     Kelola
                   </Button>
                 </div>
@@ -152,7 +152,7 @@ function TargetProgress({ bucket, balance, onSet }: { bucket: SavingsBucket; bal
   const ledger = useStore((s) => s.data.savings_ledger);
   if (!bucket.target_amount) {
     return (
-      <Button variant="ghost" className="mt-1 -ml-4 !min-h-11 text-accent underline underline-offset-4" onClick={onSet}>
+      <Button variant="secondary" className="mt-1 !min-h-10 !px-3 text-sm" onClick={onSet}>
         Atur target
       </Button>
     );
@@ -268,7 +268,7 @@ function WithdrawModal({ bucket, mode, balance, onClose }: { bucket: SavingsBuck
         }}
       >
         <MoneyField label={`Nominal (saldo ${formatRupiah(balance)})`} value={value} onChange={(v) => { setValue(v); setError(''); }} error={error} />
-        <Button variant="ghost" className="!min-h-10 underline underline-offset-4" onClick={() => setValue(String(balance))}>
+        <Button variant="secondary" className="!min-h-10 !px-3 text-sm" onClick={() => setValue(String(balance))}>
           Pakai semua saldo
         </Button>
         <Field label="Catatan (opsional)">

@@ -129,7 +129,7 @@ export function CatatPage({ today }: { today: string }) {
 
         {!preview && (
           <div className="flex min-w-0 justify-end">
-            <Button variant="ghost" onClick={() => setSplitOpen(true)} className="max-w-full truncate">
+            <Button variant="secondary" icon="split" onClick={() => setSplitOpen(true)} className="max-w-full whitespace-nowrap">
               Split Bill
             </Button>
           </div>

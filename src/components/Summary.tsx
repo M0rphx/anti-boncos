@@ -44,7 +44,7 @@ export function Summary({ dashboard }: { dashboard: Dashboard }) {
         <p data-testid="remaining" className={`text-3xl font-bold ${summary.remaining < 0 ? 'text-danger' : ''}`}>
           <Money value={summary.remaining} />
         </p>
-        <div className="mt-1 flex items-center justify-between gap-2 text-sm text-muted">
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-sm text-muted">
           <span className="min-w-0">
             THP <Money value={period.thp} />
             {summary.total_income > 0 && (
@@ -53,7 +53,7 @@ export function Summary({ dashboard }: { dashboard: Dashboard }) {
               </>
             )}
           </span>
-          <Button variant="ghost" className="!px-2 -mr-2 underline underline-offset-4" onClick={() => setEditing(true)}>
+          <Button variant="secondary" className="!min-h-10 shrink-0 whitespace-nowrap !px-3 text-sm" onClick={() => setEditing(true)}>
             Ubah THP
           </Button>
         </div>
@@ -97,9 +97,9 @@ export function VaultStatus() {
   const buckets = data.savings_buckets.filter((b) => !b.archived);
   return (
     <section aria-label="Status Brankas Tabungan" className="rounded-lg border border-line bg-surface p-5">
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold text-muted">Brankas Tabungan</h2>
-        <a href="#tabungan" className="text-sm font-semibold text-accent underline underline-offset-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="min-w-0 text-sm font-semibold text-muted">Brankas Tabungan</h2>
+        <a href="#tabungan" className="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-md border border-line-strong bg-surface px-3 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-sunken">
           Kelola
         </a>
       </div>

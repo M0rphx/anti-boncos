@@ -13,6 +13,7 @@ const PATHS = {
   plus: 'M12 5v14M5 12h14',
   download: 'M12 4v11m-5-4 5 5 5-5M5 20h14',
   upload: 'M12 16V5m-5 4 5-5 5 5M5 20h14',
+  split: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 8h6M9 12h6',
   trash: 'M5 7h14M10 7V5h4v2m-7 0 1 13h8l1-13',
 } as const;
 
