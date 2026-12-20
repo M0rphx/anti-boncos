@@ -115,6 +115,35 @@
     border-color: var(--danger);
     border-width: 2px;
   }
+  /*
+   * iOS Safari: <input type=date> memakai lebar intrinsik sendiri dan menengahkan teksnya,
+   * sehingga meluber dari kolom grid dan tidak sejajar dengan select/text di sebelahnya.
+   */
+  &[type='date'] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 2.75rem;
+    line-height: 1.5;
+    text-align: left;
+    vertical-align: middle;
+  }
+  &[type='date']::-webkit-date-and-time-value {
+    text-align: left;
+    min-height: 1.5em;
+    margin: 0;
+  }
+  &[type='date']::-webkit-datetime-edit {
+    padding: 0;
+    text-align: left;
+  }
+  &[type='date']::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
 }
 
 @keyframes toast-in {

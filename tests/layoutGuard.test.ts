@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import html from '../index.html?raw';
+import list from '../src/components/TransactionList.tsx?raw';
 
 const sources = import.meta.glob('../src/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
@@ -24,5 +25,10 @@ describe('guard layout mobile', () => {
   it('viewport meta tanpa pembatasan zoom yang merusak aksesibilitas', () => {
     expect(html).toMatch(/width=device-width, initial-scale=1/);
     expect(html).not.toMatch(/maximum-scale|user-scalable=no/);
+  });
+
+  it('nominal pengeluaran bertanda minus dan merah; nabung tanpa tanda', () => {
+    expect(list).toContain("t.type === 'expense' ? 'text-danger' : 'text-accent'");
+    expect(list).toContain("t.type === 'expense' ? '-' : t.type === 'income' ? '+' : ''");
   });
 });

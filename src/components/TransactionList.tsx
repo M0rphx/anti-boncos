@@ -112,8 +112,8 @@ export function TransactionList({
                         {t.type === 'expense' ? <CategoryBadge category={t.category!} /> : t.type === 'income' ? <IncomeBadge /> : <SavingBadge name={buckets.find((b) => b.id === t.bucket_id)?.name ?? '?'} />}
                       </span>
                     </span>
-                    <span className={`num shrink-0 font-semibold ${t.type === 'expense' ? '' : 'text-accent'}`}>
-                      {t.type === 'income' && '+'}
+                    <span className={`num shrink-0 font-semibold ${t.type === 'expense' ? 'text-danger' : 'text-accent'}`}>
+                      {t.type === 'expense' ? '-' : t.type === 'income' ? '+' : ''}
                       <Money value={t.amount} />
                     </span>
                   </>
