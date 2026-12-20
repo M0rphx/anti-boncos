@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { build_dashboard, build_preview, preview_issues, to_commit_items } from '../../agents/orchestrator';
 import { MAX_INPUT } from '../../agents/parser';
 import { formatRupiah } from '../../domain/money';
@@ -12,12 +12,14 @@ import { TransactionList } from '../../components/TransactionList';
 import { Button, Card, EmptyState, Notice, SectionTitle } from '../../components/ui';
 import { BillsPrompt } from '../tagihan/RecurringBills';
 import { DailyNudge } from '../pengingat/DailyNudge';
+import { SplitBillModal } from '../splitbill/SplitBillModal';
 import { PreviewCard } from './PreviewCard';
 
 export function CatatPage({ today }: { today: string }) {
   const data = useStore((s) => s.data);
   const { draft, preview, notices, depositConfirmed, setDraft, setPreview, confirmDeposit } = useUi();
   const previewTop = useRef<HTMLDivElement>(null);
+  const [splitOpen, setSplitOpen] = useState(false);
   const dashboard = build_dashboard(data, today)!;
   const own = data.transactions.filter((t) => t.period_id === dashboard.period.id);
 
@@ -124,6 +126,15 @@ export function CatatPage({ today }: { today: string }) {
             </form>
           )}
         </div>
+
+        {!preview && (
+          <div className="flex min-w-0 justify-end">
+            <Button variant="ghost" onClick={() => setSplitOpen(true)} className="max-w-full truncate">
+              Split Bill
+            </Button>
+          </div>
+        )}
+        {splitOpen && <SplitBillModal onClose={() => setSplitOpen(false)} />}
 
         {notices.map((n) => (
           <Notice key={n} tone="info">

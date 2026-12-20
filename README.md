@@ -69,6 +69,10 @@ Tulis `freelance desain 500rb`, `bonus 300rb`, `jualan kaos 150rb`, `cashback 20
 - **Tren Brankas Tabungan** (Riwayat): total saldo semua kantong dari `savings_ledger`; per bulan bila titiknya banyak.
 - **Catat lagi hari ini**: tombol di modal ubah transaksi, menyalin transaksi ke hari ini tanpa mengubah yang lama.
 
+## Split Bill
+
+Tombol **Split Bill** di halaman Catat: bagi rata atau per item (PPN/service/diskon proporsional), salin teks WhatsApp, catat porsi sendiri sebagai pengeluaran. Data sementara, tidak ikut sync. Scan foto struk opsional via Edge Function `scan-receipt`: lihat [docs/splitbill-setup.md](docs/splitbill-setup.md).
+
 ## Data
 
 - Tersimpan di LocalStorage browser, **tidak terenkripsi** (di cloud: terlindungi RLS, tapi tidak dienkripsi end-to-end, operator Supabase secara teknis bisa membacanya), per origin dan per device. Port beda = data beda, jadi data `npm run dev` (5173) tidak muncul di `preview` (4173).

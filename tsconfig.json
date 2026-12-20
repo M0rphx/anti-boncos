@@ -25,7 +25,8 @@
     "src",
     "tests",
     "vite.config.ts",
-    "supabase/functions/send-daily-reminders/logic.ts"
+    "supabase/functions/send-daily-reminders/logic.ts",
+    "supabase/functions/scan-receipt/logic.ts"
   ],
   "exclude": [
     "src/sw.ts"
